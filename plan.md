@@ -154,7 +154,7 @@ Reference values for tests, at `c = 20`:
 
 ## 5. Course
 
-There are 46 lessons in 8 units. Each unit is a harbour stop on the map.
+There are 46 lessons in 8 units. Each unit is a harbour stop on the game board.
 
 | # | Stop | New characters | Example words | Finale message |
 |---|---|---|---|---|
@@ -423,7 +423,7 @@ Build this through MUI's theme with CSS variables and component overrides, not o
 ### Screens
 
 - **Onboarding:** meet Dit, do a sound check, choose a daily goal, then learn E and T within the first minute. Alternatives: "I know some Morse" (test out) and "I have a backup".
-- **Map:** a winding vertical route through the 8 stops, with one obvious "Continue" button. The top bar shows streak, daily goal and XP; a card shows due reviews.
+- **Map:** a game board. Its 56 numbered squares zigzag up from Start to Finish, four across on phones and seven on wider screens, with a path joining each square to the next. The path turns amber as it's walked, and Dit is the playing piece. Squares are always taken in order, with no snakes, ladders or slides. Tapping a unit's square shows what it teaches and offers its test-out. Continue and due reviews stay in a bar in thumb reach, and streak, daily goal and XP stay at the top.
 - **Lesson:** progress bar, large lamp and replay button, with the answer area in thumb reach. Feedback slides up from the bottom. Leaving asks for confirmation.
 - **Lesson complete:** XP, accuracy, typical response time, characters that improved and characters coming back.
 - **Codebook:** a tile per learned character with its letter, sound word and mastery. Tap to hear it. Characters not yet learned stay hidden.

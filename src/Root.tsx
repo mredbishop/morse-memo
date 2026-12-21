@@ -69,7 +69,8 @@ export function Root() {
       </Dialog>
       <Snackbar
         open={updateReady && !busy}
-        sx={{ bottom: { xs: 'calc(88px + env(safe-area-inset-bottom))', md: 24 } }}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        sx={{ top: 'calc(12px + env(safe-area-inset-top))' }}
         message="A new version is ready"
         action={
           <>

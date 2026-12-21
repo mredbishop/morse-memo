@@ -61,3 +61,10 @@ test('welcome is accessible', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Morse Memo' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
 });
+
+test('the board opens at the current square, with Dit on it', async ({ page }) => {
+  await open(page, '/', saveAfter(4));
+  const square = page.getByRole('link', { name: /up next/ });
+  await expect(square).toBeInViewport();
+  await expect(page.getByTestId('token')).toBeInViewport();
+});

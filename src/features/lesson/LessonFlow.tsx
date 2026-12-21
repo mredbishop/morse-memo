@@ -132,7 +132,7 @@ export function LessonFlow({
         <Button
           variant="contained"
           size="large"
-          onClick={() => navigate('/', { state: { lit: passedUnit } })}
+          onClick={() => navigate('/', { state: { lit: passedUnit, from: plan.id } })}
         >
           See the harbour
         </Button>
@@ -156,7 +156,7 @@ export function LessonFlow({
       <Button
         variant={plan.type === 'tuneup' ? 'outlined' : 'contained'}
         size="large"
-        onClick={() => navigate('/')}
+        onClick={() => navigate('/', { state: { from: plan.id } })}
       >
         Continue
       </Button>

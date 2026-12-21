@@ -47,7 +47,8 @@ test('failing a checkpoint offers a tune-up and keeps the unit shut', async ({ p
 
 test('an experienced learner tests out of locked units', async ({ page }) => {
   await open(page, '/', saveAfter(0));
-  await page.getByRole('link', { name: 'Know this already? Test out of unit 3' }).click();
+  await page.getByRole('button', { name: /Echo Island/ }).click();
+  await page.getByRole('link', { name: 'Test out of this unit' }).click();
   await expect(page.getByTestId('exercise')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Play again' })).toBeHidden();
   await playLesson(page);
@@ -61,8 +62,7 @@ test('reviews arrive when they are due', async ({ page }) => {
   await page.clock.setSystemTime(Date.now() + 4 * 86_400_000);
   await page.goto('/#/');
   await page.reload();
-  await expect(page.getByText('4 sounds are ready')).toBeVisible();
-  await page.getByRole('link', { name: 'Review' }).click();
+  await page.getByRole('link', { name: 'Review: 4 sounds are ready' }).click();
   await playLesson(page);
   await expect(page.getByRole('heading', { name: 'All caught up' })).toBeVisible();
   expect((await saved(page)).characters.E.review.step).toBe(1);
