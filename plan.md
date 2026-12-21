@@ -424,6 +424,7 @@ Build this through MUI's theme with CSS variables and component overrides, not o
 
 ### Screens
 
+- **Start:** Dit lights up beside the app's name for 3 seconds each time the app opens. A tap or key press skips it.
 - **Onboarding:** meet Dit, do a sound check, choose a daily goal, then learn E and T within the first minute. Alternatives: "I know some Morse" (test out) and "I have a backup".
 - **Map:** a game board. Its 56 numbered squares zigzag up from Start to Finish, four across on phones and seven on wider screens, with a path joining each square to the next. The path turns amber as it's walked, and Dit is the playing piece. Squares are always taken in order, with no snakes, ladders or slides. Tapping a unit's square shows what it teaches and offers its test-out. Continue and due reviews stay in a bar in thumb reach, and streak, daily goal and XP stay at the top.
 - **Lesson:** progress bar, large lamp and replay button, with the answer area in thumb reach. Feedback slides up from the bottom. Leaving asks for confirmation.

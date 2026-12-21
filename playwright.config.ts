@@ -5,6 +5,8 @@ const chromium = { args: ['--autoplay-policy=no-user-gesture-required'] };
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
+  // Leaves room for the start screen.
+  expect: { timeout: 10_000 },
   fullyParallel: true,
   use: {
     baseURL: 'http://localhost:4179/',

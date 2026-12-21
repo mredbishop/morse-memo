@@ -25,6 +25,7 @@ for (const theme of ['night', 'day'] as const) {
       save.settings.theme = theme;
       save.settings.motion = 'reduced';
       await open(page, path, save);
+      await expect(page.getByTestId('splash')).toBeHidden();
       await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       const { violations } = await new AxeBuilder({ page })
@@ -60,7 +61,7 @@ for (const path of ['/lesson/u8-shorthand1', '/practice/stream', '/practice/radi
 
 test('welcome is accessible', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Morse Memo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Let’s go' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
 });
 
@@ -69,4 +70,22 @@ test('the board opens at the current square, with Dit on it', async ({ page }) =
   const square = page.getByRole('link', { name: /up next/ });
   await expect(square).toBeInViewport();
   await expect(page.getByTestId('token')).toBeInViewport();
+});
+
+test('the start screen shows the name for about three seconds', async ({ page }) => {
+  await open(page, '/', saveAfter(1));
+  const splash = page.getByTestId('splash');
+  await expect(splash.getByRole('heading', { name: 'Morse Memo' })).toBeVisible();
+  const from = Date.now();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await expect(splash).toBeHidden();
+  expect(Date.now() - from).toBeGreaterThan(2000);
+  expect(Date.now() - from).toBeLessThan(4500);
+  await expect(page.getByRole('heading', { name: 'Harbour map' })).toBeAttached();
+});
+
+test('a tap skips the start screen', async ({ page }) => {
+  await open(page, '/', saveAfter(1));
+  await page.getByTestId('splash').click();
+  await expect(page.getByRole('heading', { name: 'Harbour map' })).toBeAttached({ timeout: 1000 });
 });
