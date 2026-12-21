@@ -19,7 +19,13 @@ chmod -R a+rX next Caddyfile
 rm -rf previous
 if [ -d site ]; then mv site previous; fi
 mv next site
-if docker container inspect morse-memo >/dev/null 2>&1; then
+current=$(docker container inspect morse-memo --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null | sed -n 's/^SITE_ADDRESS=//p' || true)
+if [ -n "$current" ] && [ "$current" != "$SITE" ]; then
+  # A new domain needs a new container. Certificates live in a volume, so they're kept.
+  docker rm -f morse-memo >/dev/null
+  current=
+fi
+if [ -n "$current" ]; then
   docker exec morse-memo caddy reload --config /srv/Caddyfile
 else
   docker run -d --name morse-memo --restart unless-stopped \
