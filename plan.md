@@ -203,6 +203,7 @@ A pair lesson has about 25 prompts: 2 introductions, 8 recognize, 6 recall, 4 se
 
 ### Answer input
 
+- A word or message can't be checked until it has played to the end once; until then the button says "Still playing…". Pauses between words can last nearly 4 seconds, which sounds like the end.
 - Picking a letter highlights it, and **Check** (or `Enter`) confirms it, so a mistap can be corrected. Response time is taken when the letter is picked. Speed run is the exception: it answers at once.
 - Sequences show directly above the controls as they're entered: letters above the keyboard, and taps as sounds such as "di-dah" above the sending key. **Clear** starts again, and nothing is marked until **Check**.
 - On phones, use the app's own on-screen keyboard; the system keyboard is slow and shifts the layout. Characters not yet learned are dimmed.

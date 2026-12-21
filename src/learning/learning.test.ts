@@ -272,6 +272,10 @@ describe('mastery and difficulty', () => {
     d = newSave(now).difficulty;
     expect(run(0).overallWpm).toBe(5);
   });
+  it('matches a partial answer to the start of the message', () => {
+    const o = gradeCopy({ kind: 'copy', text: 'AN ANT ATE' }, [...'AN ANT ATE'], ['A', 'N']);
+    expect(o.answers.map((a) => a.ok)).toEqual([true, true, ...Array<boolean>(6).fill(false)]);
+  });
   it('leaves the gaps alone when the learner has chosen them', () => {
     const run = (autoGaps: boolean) => {
       let save = knowing(['E', 'T']);

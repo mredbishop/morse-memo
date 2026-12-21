@@ -42,6 +42,7 @@ export type PromptStatus = 'idle' | 'playing' | 'played' | 'blocked';
 /** Plays a question's sound and times the response to it. */
 export function usePrompt(text: string, extra: Partial<PlayOptions>, active: boolean) {
   const [status, setStatus] = useState<PromptStatus>('idle');
+  const [heardAll, setHeardAll] = useState(false);
   const playback = useRef<Playback | null>(null);
   const plays = useRef(0);
   const latest = useRef(0);
@@ -62,7 +63,9 @@ export function usePrompt(text: string, extra: Partial<PlayOptions>, active: boo
     playback.current = p;
     plays.current++;
     const finished = await p.done;
-    if (playback.current === p) setStatus(finished ? 'played' : 'idle');
+    if (finished) setHeardAll(true);
+    // A replay cuts this sound off, and that mustn't lock the answers.
+    if (run === latest.current) setStatus(finished ? 'played' : 'idle');
   }, [text]);
 
   useEffect(() => {
@@ -97,5 +100,6 @@ export function usePrompt(text: string, extra: Partial<PlayOptions>, active: boo
     return { ms: ms > TUNING.discardMs ? null : ms, replayed };
   };
 
-  return { status, replay: start, measure };
+  /** `heardAll` stays true once the prompt has played to the end, even during a replay. */
+  return { status, heardAll, replay: start, measure };
 }

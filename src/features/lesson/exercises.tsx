@@ -239,8 +239,8 @@ export function Recognise({
   play = {},
 }: ExerciseProps<Of<'recognise'>>) {
   const { char, choices } = exercise;
-  const { status, replay, measure } = usePrompt(char, play, !outcome);
-  const heard = status !== 'blocked' && status !== 'idle';
+  const { status, heardAll, replay, measure } = usePrompt(char, play, !outcome);
+  const heard = heardAll || status === 'playing' || status === 'played';
   const { picked, pick, confirm } = usePick(exercise, !!outcome || !heard, measure, onAnswer);
   return (
     <Stage
@@ -320,8 +320,8 @@ export function Recall({
   canReplay = true,
   play = {},
 }: ExerciseProps<Of<'recall'>>) {
-  const { status, replay, measure } = usePrompt(exercise.char, play, !outcome);
-  const heard = status !== 'blocked' && status !== 'idle';
+  const { status, heardAll, replay, measure } = usePrompt(exercise.char, play, !outcome);
+  const heard = heardAll || status === 'playing' || status === 'played';
   const { picked, pick, confirm } = usePick(exercise, !!outcome || !heard, measure, onAnswer);
   // Numbers and signs make the keyboard taller, so everything above it shrinks.
   const box = known.some((c) => !/^[A-Z]$/.test(c)) ? 60 : 88;
@@ -372,7 +372,7 @@ export function Copy({
   play = {},
   title,
 }: ExerciseProps<Of<'copy'>> & { title?: string }) {
-  const { status, replay } = usePrompt(exercise.text, play, !outcome);
+  const { status, heardAll, replay } = usePrompt(exercise.text, play, !outcome);
   const [typed, setTyped] = useState<string[]>([]);
   const expected = tokenize(exercise.text);
   const limit = expected.length + 10;
@@ -382,8 +382,11 @@ export function Copy({
   const back = () => {
     if (!outcome) setTyped((t) => t.slice(0, -1));
   };
+  // Pauses between words are long enough to sound like the end, and checking stops the sound,
+  // so a message can't be checked until all of it has played.
+  const canCheck = !outcome && heardAll && typed.some((c) => c !== ' ');
   const submit = () => {
-    if (!outcome && typed.some((c) => c !== ' ')) onAnswer(gradeCopy(exercise, expected, typed));
+    if (canCheck) onAnswer(gradeCopy(exercise, expected, typed));
   };
   return (
     <Stage
@@ -443,11 +446,12 @@ export function Copy({
             </Button>
             <Button
               variant="contained"
-              disabled={!!outcome || !typed.some((c) => c !== ' ')}
+              disabled={!canCheck}
+              sx={{ px: 1, whiteSpace: 'nowrap' }}
               onMouseDown={(e) => e.preventDefault()}
               onClick={submit}
             >
-              Check
+              {status === 'playing' && !heardAll ? 'Still playing…' : 'Check'}
             </Button>
           </Box>
         </Box>

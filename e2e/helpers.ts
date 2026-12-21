@@ -92,6 +92,8 @@ export async function playLesson(page: Page, answer: (heard: string) => string =
       const heard = await listen(page);
       await expect(stage).toBeFocused();
       for (const c of heard) await page.keyboard.press(answer(c));
+      // Messages can only be checked once they've played to the end.
+      await expect(page.getByRole('button', { name: 'Check' })).toBeEnabled({ timeout: 45_000 });
       await page.keyboard.press('Enter');
     }
     await expect(feedback).toBeVisible();

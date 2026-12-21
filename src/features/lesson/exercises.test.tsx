@@ -12,6 +12,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'] });
   played.length = 0;
   vi.spyOn(engine, 'play').mockImplementation(async (text, options) => {
+    // Like the real thing, a new sound cuts off the last one before it starts.
+    finish(false);
+    await Promise.resolve();
     played.push(text);
     const timeline = timelineFor(text, options);
     const startedAt = performance.now();
@@ -161,7 +164,19 @@ describe('exercises', () => {
     expect(stage()).toHaveFocus();
     for (const key of ['t', 'e', 't', 'Backspace', 'e']) fireEvent.keyDown(stage(), { key });
     expect(screen.getByTestId('typed')).toHaveTextContent('TEE');
+    // It can't be checked part-way through: a pause between words isn't the end.
+    await wait(400);
+    expect(screen.getByRole('button', { name: 'Still playing…' })).toBeDisabled();
     expect(fireEvent.keyDown(stage(), { key: 'Enter' })).toBe(false);
+    expect(onAnswer).not.toHaveBeenCalled();
+    finish(true);
+    await wait(0);
+    expect(screen.getByRole('button', { name: 'Check' })).toBeEnabled();
+    // Listening again doesn't lock it.
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+    await wait(0);
+    expect(screen.getByRole('button', { name: 'Check' })).toBeEnabled();
+    fireEvent.keyDown(stage(), { key: 'Enter' });
     expect(onAnswer.mock.calls[0]?.[0]).toMatchObject({ ok: true, accuracy: 1 });
   });
 
@@ -213,6 +228,29 @@ describe('exercises', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.getByTestId('typed')).toHaveTextContent('Type as you listen');
     expect(stage()).toHaveFocus();
+  });
+
+  it.each(['recall', 'recognise'] as const)('keeps a %s letter picked during a replay', async (kind) => {
+    const onAnswer = vi.fn();
+    const props = { known: ['E', 'T'], outcome: null, onAnswer };
+    render(
+      kind === 'recall' ? (
+        <Recall exercise={{ kind, char: 'E' }} {...props} />
+      ) : (
+        <Recognise exercise={{ kind, char: 'E', choices: ['E', 'T'] }} {...props} />
+      ),
+    );
+    await wait(450);
+    // The first sound is still playing.
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+    await wait(10);
+    fireEvent.click(screen.getByRole('button', { name: 'E' }));
+    expect(screen.getByRole('button', { name: 'E' })).toHaveAttribute('aria-pressed', 'true');
+    finish(true);
+    await wait(10);
+    expect(screen.getByRole('button', { name: 'E' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(onAnswer.mock.calls[0]?.[0]).toMatchObject({ ok: true });
   });
 
   it('drops a press that is interrupted', async () => {

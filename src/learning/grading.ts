@@ -5,7 +5,10 @@ export interface Aligned {
   given: string | null;
 }
 
-/** Lines the answer up with the message, so one missed letter doesn't spoil the rest. */
+/**
+ * Lines the answer up with the message, so one missed letter doesn't spoil the rest.
+ * Where several fits are equally good, the earliest wins: "AN" for "AN ANT" is the first word.
+ */
 export function align(expected: string[], given: string[]): Aligned[] {
   const rows = expected.length + 1;
   const cols = given.length + 1;
@@ -25,13 +28,13 @@ export function align(expected: string[], given: string[]): Aligned[] {
   while (i > 0) {
     const char = expected[i - 1] as string;
     const same = j > 0 && char === given[j - 1];
-    if (j > 0 && at(i, j) === at(i - 1, j - 1) + (same ? 0 : 1)) {
+    if (at(i, j) === at(i - 1, j) + 1) {
+      out.unshift({ char, given: null });
+      i--;
+    } else if (j > 0 && at(i, j) === at(i - 1, j - 1) + (same ? 0 : 1)) {
       out.unshift({ char, given: given[j - 1] as string });
       i--;
       j--;
-    } else if (at(i, j) === at(i - 1, j) + 1) {
-      out.unshift({ char, given: null });
-      i--;
     } else j--;
   }
   return out;
