@@ -43,8 +43,6 @@ export const TUNING = {
   },
 
   xp: { due: 3, fresh: 2, solid: 1, wordMax: 10, bonus: 1, checkpoint: 25, fullRepeats: 2 },
-  freezeEvery: 7,
-  maxFreezes: 2,
   practiceSessionMs: 180_000,
   backupReminderDays: 14,
   milestonePassageLength: 25,

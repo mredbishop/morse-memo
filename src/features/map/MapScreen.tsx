@@ -1,4 +1,3 @@
-import AcUnitRounded from '@mui/icons-material/AcUnitRounded';
 import BoltRounded from '@mui/icons-material/BoltRounded';
 import LightRounded from '@mui/icons-material/LightRounded';
 import LocalFireDepartmentRounded from '@mui/icons-material/LocalFireDepartmentRounded';
@@ -187,7 +186,7 @@ function TopBar({ save, today }: { save: SaveData; today: string }) {
         bgcolor: 'background.default',
         borderBottom: `2px solid ${t.palette.divider}`,
         display: 'grid',
-        gridTemplateColumns: 'auto auto 1fr',
+        gridTemplateColumns: 'auto 1fr',
         gap: 2,
         alignItems: 'center',
       })}
@@ -195,10 +194,6 @@ function TopBar({ save, today }: { save: SaveData; today: string }) {
       <Box sx={item} role="img" aria-label={`${streak} day streak`}>
         <LocalFireDepartmentRounded sx={{ color: streak ? 'error.main' : 'text.secondary' }} />
         {streak}
-      </Box>
-      <Box sx={item} role="img" aria-label={`${save.streak.freezes} streak freezes`}>
-        <AcUnitRounded sx={{ color: 'secondary.main' }} />
-        {save.streak.freezes}
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
         <BoltRounded sx={{ color: 'accentText' }} />

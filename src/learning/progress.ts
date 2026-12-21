@@ -106,13 +106,13 @@ export function recordOutcome(
 }
 
 /** Marks today as active: extends the streak and logs the current speed. */
-export function markActive(save: SaveData, now: Date): { save: SaveData; freezesUsed: number } {
+export function markActive(save: SaveData, now: Date): SaveData {
   const today = localDay(now);
-  const { streak, freezesUsed } = extendStreak(save.streak, today);
+  const streak = extendStreak(save.streak, today);
   const oldest = addDays(today, -365);
   const speedByDay = Object.fromEntries(Object.entries(save.speedByDay).filter(([d]) => d >= oldest));
   speedByDay[today] = save.difficulty.overallWpm;
-  return { save: { ...save, streak, speedByDay }, freezesUsed };
+  return { ...save, streak, speedByDay };
 }
 
 export function lessonsToday(save: SaveData, id: string, now: Date): number {
@@ -122,7 +122,6 @@ export function lessonsToday(save: SaveData, id: string, now: Date): number {
 
 export interface Completion {
   save: SaveData;
-  freezesUsed: number;
   bonusXp: number;
   unlockedUnit: number | null;
   passedUnit: number | null;
@@ -137,8 +136,7 @@ export function completeLesson(
   passed: boolean,
   now: Date,
 ): Completion {
-  const active = markActive(save, now);
-  let next = active.save;
+  let next = markActive(save, now);
   const today = localDay(now);
   const old = next.course.lessons[plan.id];
   let { unlockedUnit } = next.course;
@@ -174,7 +172,6 @@ export function completeLesson(
   next = { ...next, course: { unlockedUnit, passed: units, lessons } };
   return {
     save: addXp(next, bonusXp, now),
-    freezesUsed: active.freezesUsed,
     bonusXp,
     unlockedUnit: opened,
     passedUnit,

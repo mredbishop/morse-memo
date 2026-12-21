@@ -59,6 +59,13 @@ describe('loading', () => {
     expect(loaded.status).toBe('ok');
     expect(loaded.save).toEqual(played());
   });
+  it('loads progress that still holds streak freezes, and drops them', () => {
+    const old = { ...played(), streak: { ...played().streak, freezes: 2 } };
+    localStorage.setItem(KEYS.main, JSON.stringify(old));
+    const loaded = load(localStorage, now);
+    expect(loaded.status).toBe('ok');
+    expect(loaded.save).toEqual(played());
+  });
   it('survives blocked storage', () => expect(load(null, now).status).toBe('blocked'));
 });
 

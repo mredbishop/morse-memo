@@ -304,25 +304,17 @@ describe('mastery and difficulty', () => {
 });
 
 describe('streaks', () => {
-  const s = { current: 6, longest: 6, lastDay: today, freezes: 0 };
+  const s = { current: 6, longest: 6, lastDay: today };
   it('counts a day once and survives the clock going back', () => {
-    expect(extendStreak(s, today).streak).toBe(s);
-    expect(extendStreak(s, addDays(today, -2)).streak).toBe(s);
+    expect(extendStreak(s, today)).toBe(s);
+    expect(extendStreak(s, addDays(today, -2))).toBe(s);
   });
-  it('earns and spends freezes', () => {
-    const week = extendStreak(s, addDays(today, 1)).streak;
-    expect(week).toMatchObject({ current: 7, freezes: 1 });
-    expect(extendStreak(week, addDays(today, 3))).toMatchObject({
-      freezesUsed: 1,
-      streak: { current: 8, freezes: 0 },
-    });
-    expect(extendStreak(week, addDays(today, 4)).streak).toMatchObject({
-      current: 1,
-      longest: 7,
-      freezes: 1,
-    });
-    expect(visibleStreak(week, addDays(today, 3))).toBe(7);
-    expect(visibleStreak(week, addDays(today, 4))).toBe(0);
+  it('grows daily and starts again after a missed day', () => {
+    const week = extendStreak(s, addDays(today, 1));
+    expect(week).toEqual({ current: 7, longest: 7, lastDay: addDays(today, 1) });
+    expect(visibleStreak(week, addDays(today, 2))).toBe(7);
+    expect(visibleStreak(week, addDays(today, 3))).toBe(0);
+    expect(extendStreak(week, addDays(today, 3))).toMatchObject({ current: 1, longest: 7 });
   });
   it('handles clock changes and month ends', () => {
     expect(addDays('2026-10-25', 1)).toBe('2026-10-26');

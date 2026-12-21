@@ -14,7 +14,7 @@ export function awardNow(events: MilestoneEvent[] = []) {
 }
 
 export function countToday() {
-  useStore.getState().update((s) => award(markActive(s, new Date()).save, [], new Date()).save);
+  useStore.getState().update((s) => award(markActive(s, new Date()), [], new Date()).save);
 }
 
 /** Full-screen practice layout. Three minutes on screen counts towards the streak. */

@@ -33,8 +33,7 @@ export function saveAfter(units: number, now = new Date()): SaveData {
     save.speedByDay[addDays(today, -i)] = Math.max(5, 12 - Math.floor(i / 4));
   }
   save.xp.total = units * 310;
-  if (units)
-    save.streak = { current: units * 4, longest: units * 4, lastDay: addDays(today, -1), freezes: 1 };
+  if (units) save.streak = { current: units * 4, longest: units * 4, lastDay: addDays(today, -1) };
   save.lastBackupAt = now.toISOString();
   return save;
 }

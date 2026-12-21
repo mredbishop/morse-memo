@@ -271,7 +271,7 @@ From the third repeat of a completed lesson in one day, only due characters earn
 ### Streak
 
 - One finished lesson, review or 3-minute practice session extends the day's streak.
-- A freeze is earned every 7 days, with 2 held at most. It is used automatically and explained kindly on return.
+- Missing a whole day starts the streak again. The longest streak is always kept.
 - Days use the learner's local date. If the clock or time zone moves backwards, never remove streak days or award one twice.
 
 ### Milestones
@@ -334,7 +334,7 @@ interface SaveData {
   difficulty: { overallWpm: number; staticLevel: 0 | 1 | 2 | 3 };
   sending: { dotMs: number };
   xp: { total: number; byDay: Record<string, number> };    // last 365 days
-  streak: { current: number; longest: number; lastDay: string | null; freezes: number };
+  streak: { current: number; longest: number; lastDay: string | null };
   milestones: Record<string, string>;                      // id -> earned at
   bests: { speedRun: number; wpm: number };
 }
@@ -385,7 +385,7 @@ Restore replaces progress; it doesn't merge. Onboarding also offers "I have a ba
 | Navigation | `MapRounded`, `FitnessCenterRounded`, `MenuBookRounded`, `InsightsRounded`, `SettingsRounded` |
 | Map stops 1-8 | `LightRounded`, `DarkModeRounded`, `HearingRounded`, `ScheduleRounded`, `TsunamiRounded`, `SailingRounded`, `DirectionsBoatRounded`, `CellTowerRounded` |
 | Map state | `LockRounded`, `StarRounded`, `CheckCircleRounded`, `FlagRounded` |
-| Stats | `LocalFireDepartmentRounded` (streak), `AcUnitRounded` (freeze), `BoltRounded` (XP), `SpeedRounded`, `EmojiEventsRounded` |
+| Stats | `LocalFireDepartmentRounded` (streak), `BoltRounded` (XP), `SpeedRounded`, `EmojiEventsRounded` |
 | Lesson | `VolumeUpRounded`, `ReplayRounded`, `TouchAppRounded`, `BackspaceRounded`, `CloseRounded` |
 | Practice | `CompareArrowsRounded`, `GraphicEqRounded`, `RadioRounded`, `ForumRounded`, `SosRounded` |
 | Backup | `DownloadRounded`, `UploadFileRounded`, `ContentCopyRounded`, `UndoRounded` |

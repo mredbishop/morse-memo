@@ -18,7 +18,6 @@ interface Done {
   summary: Summary;
   xp: number;
   earned: Milestone[];
-  freezesUsed: number;
   passedUnit: number | null;
   improved: string[];
   returning: string[];
@@ -44,13 +43,12 @@ export function LessonFlow({
   const finish = ({ session, xp, earned }: LessonResult) => {
     const now = new Date();
     const summary = summarise(session, before.settings.relaxedTiming);
-    let freezesUsed = 0;
     let passedUnit: number | null = null;
     let bonus = 0;
     let more: Milestone[] = [];
     useStore.getState().update((save) => {
       const c = completeLesson(save, plan, summary.accuracy, summary.passed, now);
-      ({ freezesUsed, passedUnit } = c);
+      ({ passedUnit } = c);
       bonus = c.bonusXp;
       const story = plan.type === 'story';
       const a = award(
@@ -67,7 +65,6 @@ export function LessonFlow({
     );
     setDone({
       summary,
-      freezesUsed,
       passedUnit,
       xp: xp + bonus,
       earned: [...earned, ...more],
@@ -92,7 +89,6 @@ export function LessonFlow({
     accuracy: summary.accuracy,
     medianMs: summary.medianMs,
     streak,
-    freezesUsed: done.freezesUsed,
     earned: done.earned,
     improved: done.improved,
     returning: done.returning,

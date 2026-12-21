@@ -90,7 +90,6 @@ export const saveSchema = z.object({
     current: count,
     longest: count,
     lastDay: day.nullable(),
-    freezes: z.number().int().min(0).max(TUNING.maxFreezes),
   }),
   milestones: z.record(z.string().max(40), stamp),
   bests: z.object({ speedRun: count, wpm: z.number().min(0).max(60) }),
@@ -128,7 +127,7 @@ export function newSave(now: Date): SaveData {
     sending: { dotMs: TUNING.send.startDotMs },
     xp: { total: 0, byDay: {} },
     speedByDay: {},
-    streak: { current: 0, longest: 0, lastDay: null, freezes: 0 },
+    streak: { current: 0, longest: 0, lastDay: null },
     milestones: {},
     bests: { speedRun: 0, wpm: 0 },
   };

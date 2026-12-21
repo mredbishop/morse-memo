@@ -1,10 +1,8 @@
-import AcUnitRounded from '@mui/icons-material/AcUnitRounded';
 import BoltRounded from '@mui/icons-material/BoltRounded';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import EmojiEventsRounded from '@mui/icons-material/EmojiEventsRounded';
 import LocalFireDepartmentRounded from '@mui/icons-material/LocalFireDepartmentRounded';
 import SpeedRounded from '@mui/icons-material/SpeedRounded';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
@@ -26,7 +24,6 @@ export interface CompleteProps {
   accuracy: number | null;
   medianMs?: number | null;
   streak: number;
-  freezesUsed?: number;
   earned?: Milestone[];
   improved?: string[];
   returning?: string[];
@@ -103,12 +100,6 @@ export function Complete(p: CompleteProps) {
           />
         )}
       </Box>
-      {!!p.freezesUsed && (
-        <Alert severity="info" icon={<AcUnitRounded />}>
-          Welcome back! {p.freezesUsed === 1 ? 'A streak freeze' : `${p.freezesUsed} streak freezes`} kept
-          your streak afloat.
-        </Alert>
-      )}
       {p.earned?.map((x) => (
         <Card
           key={x.id}
