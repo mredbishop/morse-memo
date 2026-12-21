@@ -53,4 +53,12 @@ Icons come from `@mui/icons-material`. Run `npm run icons` to regenerate the ins
 
 ## Publish to a server
 
-`deploy/deploy.sh user@server your.domain` builds the app and publishes it with Caddy in Docker. The server needs Docker, ports 80 and 443 open, and a DNS A record for the domain. Caddy gets and renews the HTTPS certificate, and redirects port 80 to 443. Run it again to publish an update. The version before is kept in `/srv/morse-memo/previous`.
+Copy `.env.example` to `.env.deploy.local` and fill in your server, domain and, if you like, your site's own name. Git ignores that file. Then run:
+
+```sh
+deploy/deploy.sh
+```
+
+It builds the app and publishes it with Caddy in Docker. The server needs Docker, ports 80 and 443 open, and a DNS A record for the domain. Caddy gets and renews the HTTPS certificate, and redirects port 80 to 443. Run it again to publish an update. The version before is kept in `/srv/morse-memo/previous`.
+
+Only `deploy.sh` uses the name you set, so development and tests always say Morse Memo.

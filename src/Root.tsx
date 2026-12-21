@@ -9,6 +9,7 @@ import { lazy, Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useStore } from './store/useStore';
+import { APP_NAME } from './appName';
 
 const StorageTrouble = lazy(async () => ({
   default: (await import('./features/settings/StorageTrouble')).StorageTrouble,
@@ -53,7 +54,7 @@ export function Root() {
         </Suspense>
       )}
       <Dialog open={changedElsewhere}>
-        <DialogTitle>Morse Memo is open in another tab</DialogTitle>
+        <DialogTitle>{APP_NAME} is open in another tab</DialogTitle>
         <DialogContent>Your progress changed there. Reload it here to carry on safely.</DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button

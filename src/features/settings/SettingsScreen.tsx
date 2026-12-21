@@ -31,6 +31,7 @@ import type { SaveData, Settings } from '../../store/schema';
 import { useSave, useStore } from '../../store/useStore';
 import { download } from './files';
 import { RestoreBackup } from './RestoreBackup';
+import { APP_NAME } from '../../appName';
 
 const Section = ({ id, title, children }: { id?: string; title: string; children: ReactNode }) => (
   <Card
@@ -206,11 +207,11 @@ export function SettingsScreen() {
 
       <Section id="install" title="On your home screen">
         {isInstalled() ? (
-          <Typography>Morse Memo is installed and works offline.</Typography>
+          <Typography>{APP_NAME} is installed and works offline.</Typography>
         ) : (
           <>
             <Typography>
-              Install Morse Memo to open it like an app and practise without a connection.
+              Install {APP_NAME} to open it like an app and practise without a connection.
             </Typography>
             {canPrompt && (
               <Button variant="contained" startIcon={<InstallMobileRounded />} onClick={() => void install()}>

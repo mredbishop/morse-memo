@@ -11,6 +11,7 @@ import { useMorse } from '../../audio/useMorse';
 import { Dit } from '../../components/Dit';
 import { useStore } from '../../store/useStore';
 import { RestoreBackup } from '../settings/RestoreBackup';
+import { APP_NAME } from '../../appName';
 
 type Goal = 20 | 40 | 60;
 
@@ -25,7 +26,7 @@ export function Onboarding() {
   const setSettings = useStore((s) => s.setSettings);
 
   useEffect(() => {
-    document.title = 'Welcome · Morse Memo';
+    document.title = `Welcome · ${APP_NAME}`;
   }, []);
 
   const start = (to: string) => {
@@ -63,7 +64,7 @@ export function Onboarding() {
           <>
             <Dit mood="happy" size={128} />
             <Typography variant="h1" sx={{ fontSize: '2.4rem' }}>
-              Morse Memo
+              {APP_NAME}
             </Typography>
             <Typography sx={{ fontSize: 18 }}>
               I’m Dit, keeper of a very dark harbour. Learn to signal by ear, a few minutes a day, and we’ll

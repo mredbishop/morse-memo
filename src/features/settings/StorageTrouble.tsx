@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useStore } from '../../store/useStore';
 import { download } from './files';
 import { RestoreBackup } from './RestoreBackup';
+import { APP_NAME } from '../../appName';
 
 /** Shown when saved progress can't be read. Nothing is overwritten until the learner decides. */
 export function StorageTrouble() {
@@ -24,7 +25,7 @@ export function StorageTrouble() {
       <DialogContent sx={{ display: 'grid', gap: 2 }}>
         <Typography>
           {status === 'newer'
-            ? 'It was saved by a newer version of Morse Memo. Reload to update the app.'
+            ? `It was saved by a newer version of ${APP_NAME}. Reload to update the app.`
             : 'We couldn’t read it. Nothing has been deleted or overwritten.'}
         </Typography>
         {status === 'newer' && (

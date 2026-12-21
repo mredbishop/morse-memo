@@ -8,6 +8,7 @@ import { award, type MilestoneEvent } from '../../learning/milestones';
 import { markActive } from '../../learning/progress';
 import { TUNING } from '../../learning/tuning';
 import { useStore } from '../../store/useStore';
+import { APP_NAME } from '../../appName';
 
 export function awardNow(events: MilestoneEvent[] = []) {
   useStore.getState().update((s) => award(s, events, new Date()).save);
@@ -32,7 +33,7 @@ export function ModeFrame({
 }) {
   const navigate = useNavigate();
   useEffect(() => {
-    document.title = `${title} · Morse Memo`;
+    document.title = `${title} · ${APP_NAME}`;
     let spent = 0;
     const timer = setInterval(() => {
       if (document.hidden) return;

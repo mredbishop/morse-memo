@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const POLICY = [
@@ -30,7 +30,14 @@ const contentSecurityPolicy: Plugin = {
   ],
 };
 
-export default defineConfig({
+/** The app's name for this build. Vite also fills these into index.html and the app itself. */
+function setName(mode: string) {
+  const { VITE_APP_NAME = 'Morse Memo', VITE_APP_SHORT_NAME = VITE_APP_NAME } = loadEnv(mode, process.cwd());
+  Object.assign(process.env, { VITE_APP_NAME, VITE_APP_SHORT_NAME });
+  return { name: VITE_APP_NAME, short_name: VITE_APP_SHORT_NAME };
+}
+
+export default defineConfig(({ mode }) => ({
   // Relative paths, so the build works from any folder on any host.
   base: './',
   build: { assetsInlineLimit: 0 },
@@ -43,8 +50,7 @@ export default defineConfig({
       includeAssets: ['theme-init.js', 'icons/apple-touch-icon.png', 'icons/favicon.svg'],
       manifest: {
         id: './',
-        name: 'Morse Memo',
-        short_name: 'Morse Memo',
+        ...setName(mode),
         description: 'Learn Morse code by ear in short, playful daily lessons.',
         lang: 'en-GB',
         start_url: './',
@@ -73,4 +79,4 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     css: false,
   },
-});
+}));

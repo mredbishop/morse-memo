@@ -26,6 +26,7 @@ import { labelOf } from '../../morse/code';
 import type { SaveData } from '../../store/schema';
 import { useSave, useStore } from '../../store/useStore';
 import { Board, STOPS } from './Board';
+import { APP_NAME } from '../../appName';
 
 interface Arrival {
   lit?: number;
@@ -45,7 +46,7 @@ export function MapScreen() {
   const lit = arrival?.lit;
 
   useEffect(() => {
-    document.title = 'Morse Memo';
+    document.title = APP_NAME;
     // Forget one-off messages, so a refresh doesn't repeat them.
     if (state) window.history.replaceState({ ...window.history.state, usr: null }, '');
   }, [state]);

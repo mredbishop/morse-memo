@@ -2,6 +2,10 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useEffect } from 'react';
 import { Dit } from './Dit';
+import { APP_NAME } from '../appName';
+
+/** Keeps the last two words together, so a longer name breaks in a sensible place. */
+const TITLE = APP_NAME.replace(/ (?=\S+$)/, '\u00a0');
 
 export const SPLASH_MS = 3000;
 
@@ -45,9 +49,9 @@ export function Splash({ onDone }: { onDone: () => void }) {
       </Box>
       <Typography
         variant="h1"
-        sx={{ fontSize: '2.6rem', animation: 'splash-rise 500ms ease-out 500ms backwards' }}
+        sx={{ fontSize: '2.6rem', maxWidth: 320, animation: 'splash-rise 500ms ease-out 500ms backwards' }}
       >
-        Morse Memo
+        {TITLE}
       </Typography>
       <Typography
         sx={{

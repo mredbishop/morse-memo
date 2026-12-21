@@ -13,6 +13,7 @@ import { useStore } from '../../store/useStore';
 import type { SaveData } from '../../store/schema';
 import { Complete } from './Complete';
 import { LessonPlayer, type LessonResult } from './LessonPlayer';
+import { APP_NAME } from '../../appName';
 
 interface Done {
   summary: Summary;
@@ -157,9 +158,7 @@ export function LessonFlow({
         Continue
       </Button>
       {done.firstEver && !isInstalled() && (
-        <Button onClick={() => navigate('/settings#install')}>
-          Add Morse Memo to your home screen
-        </Button>
+        <Button onClick={() => navigate('/settings#install')}>Add {APP_NAME} to your home screen</Button>
       )}
     </Complete>
   );

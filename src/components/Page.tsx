@@ -1,10 +1,11 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useEffect, type ReactNode } from 'react';
+import { APP_NAME } from '../appName';
 
 export function Page({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} · Morse Memo`;
+    document.title = `${title} · ${APP_NAME}`;
     window.scrollTo(0, 0);
   }, [title]);
   return (

@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Builds Morse Memo and publishes it with Caddy in Docker.
-# Usage: deploy/deploy.sh user@server site.example.com
+# Usage: deploy/deploy.sh [user@server site.example.com]
 set -euo pipefail
-server=${1:?server, such as root@203.0.113.5}
-site=${2:?domain name}
-[[ $site =~ ^[a-z0-9.-]+$ ]] || { echo "Invalid domain: $site" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 
-npm run build
+# Private settings for this site: see .env.example.
+if [ -f .env.deploy.local ]; then . ./.env.deploy.local; fi
+server=${1:-${DEPLOY_SERVER:?set DEPLOY_SERVER in .env.deploy.local, or pass user@server}}
+site=${2:-${DEPLOY_SITE:?set DEPLOY_SITE in .env.deploy.local, or pass the domain}}
+[[ $site =~ ^[a-z0-9.-]+$ ]] || { echo "Invalid domain: $site" >&2; exit 1; }
+# This mode is what makes Vite use the name in .env.deploy.local.
+npm run build -- --mode deploy
 ssh "$server" 'mkdir -p /srv/morse-memo/next'
 tar -C dist -cz . | ssh "$server" 'rm -rf /srv/morse-memo/next/* && tar -xz --no-same-owner -C /srv/morse-memo/next'
 ssh "$server" 'cat > /srv/morse-memo/Caddyfile' < deploy/Caddyfile

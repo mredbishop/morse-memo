@@ -14,6 +14,7 @@ import { visibleStreak } from '../../learning/streak';
 import { MAX_BACKUP_BYTES, readBackup } from '../../store/backup';
 import type { SaveData } from '../../store/schema';
 import { useStore } from '../../store/useStore';
+import { APP_NAME } from '../../appName';
 
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -37,7 +38,7 @@ export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
   const open = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_BACKUP_BYTES)
-      return setError('That file is too big to be a backup from Morse Memo.');
+      return setError(`That file is too big to be a backup from ${APP_NAME}.`);
     try {
       check(await file.text());
     } catch {

@@ -1,6 +1,7 @@
 import { localDay } from '../learning/dates';
 import { parseSave } from './persistence';
 import type { SaveData } from './schema';
+import { APP_NAME } from '../appName';
 
 export const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 const APP = 'morse-memo';
@@ -13,14 +14,14 @@ export const backupName = (now: Date) => `morse-memo-backup-${localDay(now)}.jso
 
 export type BackupResult = { ok: true; save: SaveData; exportedAt: string } | { ok: false; message: string };
 
-const NOT_BACKUP = "This isn't a backup from Morse Memo. Choose a file named morse-memo-backup.";
-const NEWER = 'This backup came from a newer version of Morse Memo. Update the app, then try again.';
+const NOT_BACKUP = `This isn't a backup from ${APP_NAME}. Choose a file named morse-memo-backup.`;
+const NEWER = `This backup came from a newer version of ${APP_NAME}. Update the app, then try again.`;
 const DAMAGED =
   'This backup is damaged or incomplete, so it can’t be restored. Your current progress is unchanged.';
 
 export function readBackup(text: string): BackupResult {
   if (text.length > MAX_BACKUP_BYTES)
-    return { ok: false, message: 'That file is too big to be a backup from Morse Memo.' };
+    return { ok: false, message: `That file is too big to be a backup from ${APP_NAME}.` };
   let value: unknown;
   try {
     value = JSON.parse(text.trim());

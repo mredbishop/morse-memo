@@ -18,6 +18,7 @@ import { tokenize } from '../../morse/code';
 import { useStore } from '../../store/useStore';
 import { Copy, Introduce, Recall, Recognise, Send, type SendExtra } from './exercises';
 import { Feedback } from './Feedback';
+import { APP_NAME } from '../../appName';
 
 export interface LessonResult {
   session: Session;
@@ -43,7 +44,7 @@ export function LessonPlayer({ plan, onlyDueXp = false, onExit, onFinish }: Prop
 
   useEffect(() => {
     setInLesson(true);
-    document.title = `${plan.title} · Morse Memo`;
+    document.title = `${plan.title} · ${APP_NAME}`;
     return () => {
       setInLesson(false);
       engine.stop();

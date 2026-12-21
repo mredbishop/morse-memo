@@ -18,6 +18,7 @@ import { useStore } from '../../store/useStore';
 import { MONO } from '../../theme/theme';
 import { Decoded } from '../lesson/Feedback';
 import { decodeMessage } from './payload';
+import { APP_NAME } from '../../appName';
 
 export function ReadMessage() {
   const { payload = '' } = useParams();
@@ -36,7 +37,7 @@ export function ReadMessage() {
           This message link is broken or incomplete. Ask your friend to send it again.
         </DitSays>
         <Button component={Link} nativeButton={false} to="/" variant="contained">
-          Go to Morse Memo
+          Go to {APP_NAME}
         </Button>
       </Page>
     );
