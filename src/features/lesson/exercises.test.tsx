@@ -1,0 +1,104 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { engine, type Playback } from '../../audio/engine';
+import { timelineFor } from '../../morse/timing';
+import { useStore } from '../../store/useStore';
+import { Copy, Recall, Recognise, Send } from './exercises';
+
+/** Fake audio: records what was played and lets the test end it. */
+const played: string[] = [];
+let finish: (ok: boolean) => void = () => {};
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'] });
+  played.length = 0;
+  vi.spyOn(engine, 'play').mockImplementation(async (text, options) => {
+    played.push(text);
+    const timeline = timelineFor(text, options);
+    const startedAt = performance.now();
+    return { timeline, startedAt, endsAt: startedAt + timeline.duration * 1000, done: new Promise<boolean>((r) => (finish = r)), stop: () => {} } satisfies Playback;
+  });
+  return () => { vi.useRealTimers(); vi.restoreAllMocks(); };
+});
+
+const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+const stage = () => screen.getByTestId('exercise');
+
+describe('exercises', () => {
+  it('times a recognised sound from the end of the tone', async () => {
+    const onAnswer = vi.fn();
+    render(<Recognise exercise={{ kind: 'recognise', char: 'E', choices: ['T', 'E'] }} known={['E', 'T']} outcome={null} onAnswer={onAnswer} />);
+    await wait(250);
+    expect(played).toEqual(['E']);
+    await wait(60 + 500);
+    fireEvent.click(screen.getByRole('button', { name: 'E' }));
+    expect(onAnswer.mock.calls[0]?.[0]).toMatchObject({ ok: true, answers: [{ kind: 'choice', ms: 500, replayed: false }] });
+  });
+
+  it('never counts a replayed prompt as fast, and gives nothing away in labels', async () => {
+    const onAnswer = vi.fn();
+    render(<Recall exercise={{ kind: 'recall', char: 'E' }} known={['E', 'T']} outcome={null} onAnswer={onAnswer} />);
+    await wait(250);
+    const replay = screen.getByRole('button', { name: 'Play again' });
+    fireEvent.click(replay);
+    await wait(100);
+    fireEvent.keyDown(stage(), { key: 't' });
+    expect(onAnswer.mock.calls[0]?.[0].answers[0]).toMatchObject({ ok: false, ms: null, replayed: true, heardAs: 'T' });
+  });
+
+  it('ignores letters that have not been taught', async () => {
+    const onAnswer = vi.fn();
+    render(<Recall exercise={{ kind: 'recall', char: 'E' }} known={['E', 'T']} outcome={null} onAnswer={onAnswer} />);
+    await wait(250);
+    fireEvent.keyDown(stage(), { key: 'q' });
+    expect(onAnswer).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Q' })).toBeDisabled();
+  });
+
+  it('changes nothing on screen in time with an unanswered prompt', async () => {
+    const { container } = render(<Recall exercise={{ kind: 'recall', char: 'Y' }} known={['Y', 'T']} outcome={null} onAnswer={() => {}} />);
+    await wait(250);
+    const frames = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      frames.add(container.innerHTML);
+      await wait(20);
+    }
+    expect(frames.size).toBe(1);
+    expect(screen.getByTestId('lamp').dataset.lit).toBe('false');
+  });
+
+  it('types and submits words, without Enter leaking to the next button', async () => {
+    const onAnswer = vi.fn();
+    render(<Copy exercise={{ kind: 'copy', text: 'TEE' }} known={['E', 'T']} outcome={null} onAnswer={onAnswer} />);
+    expect(stage()).toHaveFocus();
+    for (const key of ['t', 'e', 't', 'Backspace', 'e']) fireEvent.keyDown(stage(), { key });
+    expect(screen.getByTestId('typed')).toHaveTextContent('TEE');
+    expect(fireEvent.keyDown(stage(), { key: 'Enter' })).toBe(false);
+    expect(onAnswer.mock.calls[0]?.[0]).toMatchObject({ ok: true, accuracy: 1 });
+  });
+
+  it('grades sending with the Space bar', async () => {
+    const onAnswer = vi.fn();
+    render(<Send exercise={{ kind: 'send', char: 'A' }} known={['A']} outcome={null} onAnswer={onAnswer} />);
+    const key = screen.getByTestId('keyer');
+    for (const ms of [120, 360]) {
+      fireEvent.keyDown(key, { code: 'Space' });
+      fireEvent.keyDown(key, { code: 'Space', repeat: true });
+      await wait(ms);
+      fireEvent.keyUp(key, { code: 'Space' });
+      await wait(120);
+    }
+    await wait(600);
+    expect(onAnswer.mock.calls[0]?.[0]).toMatchObject({ ok: true, goodTiming: true });
+    expect(useStore.getState().save.sending.dotMs).toBe(120);
+  });
+
+  it('drops a press that is interrupted', async () => {
+    const onAnswer = vi.fn();
+    render(<Send exercise={{ kind: 'send', char: 'E' }} known={['E']} outcome={null} onAnswer={onAnswer} />);
+    fireEvent.keyDown(screen.getByTestId('keyer'), { code: 'Space' });
+    fireEvent(window, new Event('blur'));
+    await wait(3000);
+    expect(onAnswer).not.toHaveBeenCalled();
+    finish(true);
+  });
+});
