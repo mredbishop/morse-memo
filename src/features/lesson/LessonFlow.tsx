@@ -161,7 +161,9 @@ export function LessonFlow({
         Continue
       </Button>
       {done.firstEver && !isInstalled() && (
-        <Button onClick={() => navigate('/settings#install')}>Add Morse Memo to your home screen</Button>
+        <Button onClick={() => navigate('/settings#install')}>
+          Add Morse Memo to your home screen
+        </Button>
       )}
     </Complete>
   );

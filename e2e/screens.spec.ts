@@ -46,9 +46,11 @@ for (const theme of ['night', 'day'] as const) {
   }
 }
 
-for (const path of ['/lesson/u8-shorthand1', '/practice/stream', '/practice/radio']) {
+for (const path of ['/lesson/u8-shorthand1', '/practice/stream', '/practice/radio', '/review']) {
   test(`${path} fits a small phone without scrolling`, async ({ page }) => {
-    await open(page, path, saveAfter(8));
+    const save = saveAfter(8);
+    for (const c of Object.values(save.characters)) c.review.dueOn = '2020-01-01';
+    await open(page, path, save);
     await expect(page.getByTestId('exercise')).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),

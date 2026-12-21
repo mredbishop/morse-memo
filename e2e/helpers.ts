@@ -85,13 +85,14 @@ export async function playLesson(page: Page, answer: (heard: string) => string =
       kinds.add('send');
       await expect(page.getByTestId('keyer')).toBeFocused();
       await page.keyboard.press('Space', { delay: 100 });
+      await page.keyboard.press('Enter');
     } else {
       kinds.add(title);
       await expect.poll(() => listen(page).then((h) => h.length)).toBeGreaterThan(0);
       const heard = await listen(page);
       await expect(stage).toBeFocused();
       for (const c of heard) await page.keyboard.press(answer(c));
-      if (!/^Which|^Type/.test(title)) await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
     }
     await expect(feedback).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();

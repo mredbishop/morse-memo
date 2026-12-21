@@ -203,6 +203,8 @@ A pair lesson has about 25 prompts: 2 introductions, 8 recognize, 6 recall, 4 se
 
 ### Answer input
 
+- Picking a letter highlights it, and **Check** (or `Enter`) confirms it, so a mistap can be corrected. Response time is taken when the letter is picked. Speed run is the exception: it answers at once.
+- Sequences show directly above the controls as they're entered: letters above the keyboard, and taps as sounds such as "di-dah" above the sending key. **Clear** starts again, and nothing is marked until **Check**.
 - On phones, use the app's own on-screen keyboard; the system keyboard is slow and shifts the layout. Characters not yet learned are dimmed.
 - On computers, accept the physical keyboard. Number keys choose answers when the choices aren't digits. The up arrow replays and `Enter` continues, but only while the exercise area has focus. `Tab` always moves focus as usual.
 
@@ -211,7 +213,7 @@ A pair lesson has about 25 prompts: 2 introductions, 8 recognize, 6 recall, 4 se
 - One large straight key works by touch, mouse or the Space bar. The tone starts on press and stops on release. Ignore key repeat, and end the tone on pointer cancel or loss of focus.
 - Start with a target dot of 120 ms (10 WPM) and adapt to the learner's own pace. Sending is not expected to match the 20 WPM listening speed.
 - Up to 2 units is a dot, longer is a dash. A dash of 2-4.5 dots counts as good; 3 is ideal.
-- A character ends after a 3-unit pause.
+- In lessons, the learner confirms with Check. In free sending, a character ends after a 3-unit pause.
 - For characters made only of dots or only of dashes, use the learner's recent dot length, since there's nothing to compare within the character.
 - Feedback is friendly and specific: "Hold the dah a little longer". Draw timing as plain bars after the attempt, comparing theirs with the target.
 - Grade the pattern for correctness. Timing earns a bonus and never fails an otherwise correct answer.

@@ -59,11 +59,14 @@ export function patternOf(ch: string): string {
 
 export const characterFor = (pattern: string): string | null => REVERSE.get(pattern) ?? null;
 
-/** "di-dah" for A. A final dot is "dit", any other dot is "di". */
-export function soundWord(ch: string): string {
-  const marks = [...patternOf(ch)];
+/** Says a pattern aloud. A final dot is "dit", any other dot is "di". */
+export function soundOf(pattern: string): string {
+  const marks = [...pattern];
   return marks.map((m, i) => (m === '-' ? 'dah' : i === marks.length - 1 ? 'dit' : 'di')).join('-');
 }
+
+/** "di-dah" for A. */
+export const soundWord = (ch: string) => soundOf(patternOf(ch));
 
 /** Splits text into characters, keeping <AR> and <SK> whole. Spaces are kept as ' '. */
 export function tokenize(text: string): string[] {

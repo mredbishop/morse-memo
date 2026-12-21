@@ -12,10 +12,12 @@ interface Props {
   onKey: (char: string) => void;
   onBackspace?: () => void;
   disabled?: boolean;
+  /** The letter picked but not yet confirmed. */
+  selected?: string | null;
 }
 
 /** The app's own keyboard. Characters not learned yet are dimmed. */
-export function AnswerPad({ known, onKey, onBackspace, disabled = false }: Props) {
+export function AnswerPad({ known, onKey, onBackspace, disabled = false, selected }: Props) {
   const has = new Set(known);
   const rows = [
     ...(DIGITS.some((d) => has.has(d)) ? [DIGITS] : []),
@@ -46,6 +48,7 @@ export function AnswerPad({ known, onKey, onBackspace, disabled = false }: Props
                 key={ch}
                 disabled={off}
                 aria-label={nameOf(ch)}
+                aria-pressed={selected === undefined ? undefined : selected === ch}
                 // Keeps focus on the exercise, so the physical keyboard carries on working.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onKey(ch)}
@@ -67,6 +70,11 @@ export function AnswerPad({ known, onKey, onBackspace, disabled = false }: Props
                     bgcolor: 'primary.main',
                     color: 'primary.contrastText',
                   },
+                  ...(selected === ch && {
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                    borderColor: 'primary.light',
+                  }),
                   '&.Mui-disabled': { opacity: has.has(ch) ? 0.7 : 0.28, boxShadow: 'none' },
                 })}
               >

@@ -36,7 +36,8 @@ export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
   };
   const open = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > MAX_BACKUP_BYTES) return setError('That file is too big to be a Morse Memo backup.');
+    if (file.size > MAX_BACKUP_BYTES)
+      return setError('That file is too big to be a backup from Morse Memo.');
     try {
       check(await file.text());
     } catch {

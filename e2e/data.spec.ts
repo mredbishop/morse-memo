@@ -20,7 +20,7 @@ test('backup, reset, restore and undo', async ({ page }) => {
   await page
     .getByTestId('backup-file')
     .setInputFiles({ name: 'holiday.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
-  await expect(page.getByText("This isn't a Morse Memo backup")).toBeVisible();
+  await expect(page.getByText("This isn't a backup from Morse Memo")).toBeVisible();
   await page
     .getByTestId('backup-file')
     .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(text) });
@@ -63,7 +63,13 @@ test('installs, and works with no connection', async ({ page, context }) => {
     const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
     return link ? (await fetch(link.href)).json() : null;
   });
-  expect(manifest).toMatchObject({ name: 'Morse Memo', display: 'standalone', start_url: './', scope: './' });
+  expect(manifest).toMatchObject({
+    name: 'Morse Memo',
+    short_name: 'Morse Memo',
+    display: 'standalone',
+    start_url: './',
+    scope: './',
+  });
   for (const icon of manifest.icons) expect((await page.request.get(`/${icon.src}`)).ok()).toBe(true);
 
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));

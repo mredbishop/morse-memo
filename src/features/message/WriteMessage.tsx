@@ -94,7 +94,14 @@ export function WriteMessage() {
           }
           slotProps={{ htmlInput: { maxLength: TUNING.maxMessageLength, readOnly: how === 'key' } }}
         />
-        {how === 'key' && <Keyer onPress={key.onPress} onRelease={key.onRelease} />}
+        {how === 'key' && (
+          <>
+            <Keyer onPress={key.onPress} onRelease={key.onRelease} />
+            <Button disabled={!key.tokens.length} onClick={key.reset}>
+              Clear and start again
+            </Button>
+          </>
+        )}
         <Button
           variant="outlined"
           disabled={!message}

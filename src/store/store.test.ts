@@ -23,9 +23,9 @@ describe('backup', () => {
     expect(backupName(now)).toBe('morse-memo-backup-2026-12-21.json');
   });
   it.each([
-    ['not json', /isn't a Morse Memo backup/],
-    ['{"app":"other"}', /isn't a Morse Memo backup/],
-    ['null', /isn't a Morse Memo backup/],
+    ['not json', /isn't a backup from Morse Memo/],
+    ['{"app":"other"}', /isn't a backup from Morse Memo/],
+    ['null', /isn't a backup from Morse Memo/],
     [JSON.stringify({ app: 'morse-memo', format: 1, data: { version: 1 } }), /damaged/],
     [JSON.stringify({ app: 'morse-memo', format: 9, data: {} }), /newer version/],
     [JSON.stringify({ app: 'morse-memo', format: 1, data: { version: 99 } }), /newer version/],

@@ -46,7 +46,14 @@ describe('exercises', () => {
     await wait(250);
     expect(played).toEqual(['E']);
     await wait(60 + 500);
+    fireEvent.click(screen.getByRole('button', { name: 'T' }));
     fireEvent.click(screen.getByRole('button', { name: 'E' }));
+    expect(screen.getByRole('button', { name: 'E' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'T' })).toHaveAttribute('aria-pressed', 'false');
+    // Picking isn't answering, and time spent confirming doesn't count.
+    expect(onAnswer).not.toHaveBeenCalled();
+    await wait(2000);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     expect(onAnswer.mock.calls[0]?.[0]).toMatchObject({
       ok: true,
       answers: [{ kind: 'choice', ms: 500, replayed: false }],
@@ -67,7 +74,10 @@ describe('exercises', () => {
     const replay = screen.getByRole('button', { name: 'Play again' });
     fireEvent.click(replay);
     await wait(100);
+    expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled();
     fireEvent.keyDown(stage(), { key: 't' });
+    expect(onAnswer).not.toHaveBeenCalled();
+    fireEvent.keyDown(stage(), { key: 'Enter' });
     expect(onAnswer.mock.calls[0]?.[0].answers[0]).toMatchObject({
       ok: false,
       ms: null,
@@ -105,6 +115,7 @@ describe('exercises', () => {
     );
     await wait(250);
     fireEvent.keyDown(stage(), { key: 'q' });
+    fireEvent.keyDown(stage(), { key: 'Enter' });
     expect(onAnswer).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Q' })).toBeDisabled();
   });
@@ -151,9 +162,43 @@ describe('exercises', () => {
       fireEvent.keyUp(key, { code: 'Space' });
       await wait(120);
     }
-    await wait(600);
+    expect(screen.getByTestId('tapped')).toHaveTextContent('di-dah');
+    await wait(5000);
+    expect(onAnswer).not.toHaveBeenCalled();
+    fireEvent.keyDown(key, { key: 'Enter' });
     expect(onAnswer.mock.calls[0]?.[0]).toMatchObject({ ok: true, goodTiming: true });
     expect(useStore.getState().save.sending.dotMs).toBe(120);
+  });
+
+  it('clears taps and typed letters to start again', async () => {
+    const sent = vi.fn();
+    const { unmount } = render(
+      <Send exercise={{ kind: 'send', char: 'E' }} known={['E']} outcome={null} onAnswer={sent} />,
+    );
+    const key = screen.getByTestId('keyer');
+    const tap = async () => {
+      fireEvent.keyDown(key, { code: 'Space' });
+      await wait(100);
+      fireEvent.keyUp(key, { code: 'Space' });
+    };
+    await tap();
+    await tap();
+    expect(screen.getByTestId('tapped')).toHaveTextContent('di-dit');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled();
+    expect(key).toHaveFocus();
+    await tap();
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(sent.mock.calls[0]?.[0]).toMatchObject({ ok: true });
+    unmount();
+
+    render(
+      <Copy exercise={{ kind: 'copy', text: 'TEE' }} known={['E', 'T']} outcome={null} onAnswer={() => {}} />,
+    );
+    fireEvent.keyDown(stage(), { key: 't' });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByTestId('typed')).toHaveTextContent('Type as you listen');
+    expect(stage()).toHaveFocus();
   });
 
   it('drops a press that is interrupted', async () => {
