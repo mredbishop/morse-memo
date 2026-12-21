@@ -99,3 +99,22 @@ test('installs, and works with no connection', async ({ page, context }) => {
   });
   expect(fonts).toEqual([1, 1, 1]);
 });
+
+test('shorter gaps can be chosen, heard and kept', async ({ page }) => {
+  const longestGap = () =>
+    page.evaluate(() => {
+      const { tones } = window as unknown as { tones: { from: number; to: number }[] };
+      return Math.max(0, ...tones.slice(1).map((t, i) => t.from - (tones[i]?.to ?? 0)));
+    });
+  await open(page, '/settings', saveAfter(3));
+  await page.getByRole('button', { name: 'Hear an example' }).click();
+  await expect.poll(longestGap).toBeCloseTo(1.6, 1);
+  await page.getByRole('slider', { name: 'Gaps between letters' }).press('End');
+  await expect(page.getByText('0.18 s')).toBeVisible();
+  await expect(page.getByLabel('Adjust the gaps for me as I improve')).not.toBeChecked();
+  await page.getByRole('button', { name: 'Hear an example' }).click();
+  await expect.poll(longestGap).toBeCloseTo(0.18, 1);
+  await page.goto('/#/practice/stream');
+  await page.reload();
+  await expect(page.getByText('20 WPM')).toBeVisible();
+});

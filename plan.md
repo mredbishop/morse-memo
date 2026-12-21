@@ -186,7 +186,7 @@ There are 46 lessons in 8 units. Each unit is a harbour stop on the game board.
 
 | Step | What happens | Unlocks |
 |---|---|---|
-| **Introduce** | Hear the sound three times, see the letter and sound word, then hear it once more | New characters |
+| **Introduce** | Hear the sound once, then see the letter and sound word. Listen again as often as you like | New characters |
 | **Recognize** | Hear a sound and pick from two letters, then four | Four choices need four known characters |
 | **Recall** | Hear a sound and type the letter with no choices | After recognizing it twice in a row |
 | **Send** | See a letter, tap it, get timing feedback | After introduction |
@@ -250,6 +250,7 @@ Record what was sent against what was answered. Seed S/H, U/V and D/B, then add 
 - Aim for about 85% correct in word, story and practice exercises.
 - Move along these overall speeds: 5, 6, 7, 8, 10, 12, 15, 18, 20 WPM. Character speed stays at 20.
 - Every 12 answers, move up one step above 90% and down one below 75%. Never change during a prompt.
+- Settings has a slider for the gaps between letters. Moving it keeps that speed and turns automatic changes off; a switch turns them back on.
 - Add static only after unit 3, and only once speed has gone up twice. Remove static before reducing speed.
 - Checkpoints and mastery use the learner's settled speed with no static. That keeps the 85% practice target from conflicting with the 90% needed to advance.
 

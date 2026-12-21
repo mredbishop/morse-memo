@@ -272,6 +272,20 @@ describe('mastery and difficulty', () => {
     d = newSave(now).difficulty;
     expect(run(0).overallWpm).toBe(5);
   });
+  it('leaves the gaps alone when the learner has chosen them', () => {
+    const run = (autoGaps: boolean) => {
+      let save = knowing(['E', 'T']);
+      save = { ...save, settings: { ...save.settings, autoGaps } };
+      const e = { kind: 'copy' as const, text: 'TEE' };
+      for (let i = 0; i < 12; i++) {
+        const outcome = gradeCopy(e, [...'TEE'], [...'TEE']);
+        save = recordOutcome(save, outcome, { now, answered: new Set(), adaptive: true }).save;
+      }
+      return save.difficulty.overallWpm;
+    };
+    expect(run(true)).toBe(6);
+    expect(run(false)).toBe(5);
+  });
   it('tracks and clears mix-ups', () => {
     let m = {};
     const miss = { char: 'H', kind: 'typed' as const, ok: false, ms: 1, heardAs: 'S' };

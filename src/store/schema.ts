@@ -46,6 +46,8 @@ export const saveSchema = z.object({
     vibration: z.boolean(),
     motion: z.enum(['system', 'reduced']),
     relaxedTiming: z.boolean(),
+    /** Defaulted, so progress saved before this setting existed still loads. */
+    autoGaps: z.boolean().default(true),
   }),
   course: z.object({
     unlockedUnit: z.number().int().min(1).max(8),
@@ -117,6 +119,7 @@ export function newSave(now: Date): SaveData {
       vibration: false,
       motion: 'system',
       relaxedTiming: false,
+      autoGaps: true,
     },
     course: { unlockedUnit: 1, passed: [], lessons: {} },
     characters: {},

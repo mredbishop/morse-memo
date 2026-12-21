@@ -52,6 +52,13 @@ describe('loading', () => {
     expect(parseSave(old, steps)).toMatchObject({ ok: true, migrated: true });
     expect(parseSave(old, {})).toMatchObject({ ok: false });
   });
+  it('loads progress saved before the gap setting existed', () => {
+    const { autoGaps: _, ...settings } = played().settings;
+    localStorage.setItem(KEYS.main, JSON.stringify({ ...played(), settings }));
+    const loaded = load(localStorage, now);
+    expect(loaded.status).toBe('ok');
+    expect(loaded.save).toEqual(played());
+  });
   it('survives blocked storage', () => expect(load(null, now).status).toBe('blocked'));
 });
 

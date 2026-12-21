@@ -111,28 +111,25 @@ export function Introduce({ exercise: { char }, onDone }: { exercise: Of<'introd
   const [shown, setShown] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
-  const run = useCallback(async () => {
+  /** One listen, then the letter appears. */
+  const listen = useCallback(async () => {
     setBlocked(false);
-    const ok = await play([char, char, char].join(' '), { overallWpm: 10 });
-    if (!ok) return false;
-    setShown(true);
-    await new Promise((r) => setTimeout(r, 700));
-    return true;
+    const heard = await play(char);
+    if (heard) setShown(true);
+    return heard;
   }, [char, play]);
 
   useEffect(() => {
     let live = true;
     const timer = setTimeout(async () => {
-      const ok = await run();
-      if (!live) return;
-      if (ok) void play(char);
-      else setBlocked(true);
-    }, 300);
+      const heard = await listen();
+      if (live && !heard) setBlocked(true);
+    }, 400);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [run, play, char]);
+  }, [listen]);
 
   return (
     <Stage
@@ -143,8 +140,8 @@ export function Introduce({ exercise: { char }, onDone }: { exercise: Of<'introd
       }}
       controls={
         <Box sx={{ display: 'grid', gap: 1.5 }}>
-          <Button variant="outlined" onClick={() => void (shown ? play(char) : run())}>
-            {blocked ? 'Tap to listen' : 'Hear it again'}
+          <Button variant="outlined" onClick={() => void listen()}>
+            {blocked ? 'Tap to listen' : 'Listen again'}
           </Button>
           <Button variant="contained" size="large" disabled={!shown} onClick={onDone}>
             Got it

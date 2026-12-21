@@ -99,7 +99,7 @@ export function recordOutcome(
     xp += Math.min(TUNING.xp.wordMax, outcome.answers.filter((a) => a.ok).length);
   }
   if (outcome.goodTiming && !onlyDueXp) xp += TUNING.xp.bonus;
-  if (adaptive && isCopy) {
+  if (adaptive && isCopy && save.settings.autoGaps) {
     next = { ...next, difficulty: adapt(next.difficulty, outcome.accuracy, next.course.unlockedUnit) };
   }
   return { save: addXp(next, xp, now), xp };

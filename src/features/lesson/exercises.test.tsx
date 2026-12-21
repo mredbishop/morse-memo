@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { engine, type Playback } from '../../audio/engine';
 import { timelineFor } from '../../morse/timing';
 import { useStore } from '../../store/useStore';
-import { Copy, Recall, Recognise, Send } from './exercises';
+import { Copy, Introduce, Recall, Recognise, Send } from './exercises';
 
 /** Fake audio: records what was played and lets the test end it. */
 const played: string[] = [];
@@ -33,6 +33,20 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 const stage = () => screen.getByTestId('exercise');
 
 describe('exercises', () => {
+  it('plays a new sound once, then shows it, with a button to listen again', async () => {
+    render(<Introduce exercise={{ kind: 'introduce', char: 'E' }} onDone={() => {}} />);
+    await wait(400);
+    expect(screen.getByRole('button', { name: 'Got it' })).toBeDisabled();
+    finish(true);
+    await wait(5000);
+    expect(played).toEqual(['E']);
+    expect(screen.getByText('dit')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Got it' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Listen again' }));
+    await wait(100);
+    expect(played).toEqual(['E', 'E']);
+  });
+
   it('times a recognised sound from the end of the tone', async () => {
     const onAnswer = vi.fn();
     render(

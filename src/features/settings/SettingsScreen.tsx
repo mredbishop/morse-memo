@@ -23,6 +23,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useMorse } from '../../audio/useMorse';
 import { Page } from '../../components/Page';
+import { TUNING } from '../../learning/tuning';
+import { gaps } from '../../morse/timing';
 import { isAppleMobile, isInstalled, useInstall } from '../../install';
 import { backupName, makeBackup } from '../../store/backup';
 import type { SaveData, Settings } from '../../store/schema';
@@ -110,11 +112,15 @@ function Range({
   );
 }
 
+const speeds = TUNING.overallSpeeds;
+const gapAt = (overallWpm: number) =>
+  `${gaps({ characterWpm: TUNING.characterWpm, overallWpm }).character.toFixed(2)} s`;
+
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 
 export function SettingsScreen() {
   const save = useSave();
-  const { settings, profile } = save;
+  const { settings, profile, difficulty } = save;
   const update = useStore((s) => s.update);
   const setSettings = useStore((s) => s.setSettings);
   const reset = useStore((s) => s.reset);
@@ -135,6 +141,14 @@ export function SettingsScreen() {
 
   const setProfile = (patch: Partial<SaveData['profile']>) =>
     update((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
+
+  /** Choosing a gap by hand keeps it there, until the learner turns adjusting back on. */
+  const setGaps = (overallWpm: number) =>
+    update((s) => ({
+      ...s,
+      difficulty: { ...s.difficulty, overallWpm, climbs: 0, recent: [] },
+      settings: { ...s.settings, autoGaps: false },
+    }));
 
   const backUp = async (how: 'file' | 'copy') => {
     const now = new Date();
@@ -252,6 +266,46 @@ export function SettingsScreen() {
       </Section>
 
       <Section title="Learning">
+        <Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Typography sx={{ fontWeight: 800 }}>Gaps between letters</Typography>
+            <Typography sx={{ color: 'text.secondary' }}>{gapAt(difficulty.overallWpm)}</Typography>
+          </Box>
+          <Box sx={{ px: 1.5 }}>
+            <Slider
+              aria-label="Gaps between letters"
+              value={Math.max(
+                0,
+                speeds.findLastIndex((x) => x <= difficulty.overallWpm),
+              )}
+              min={0}
+              max={speeds.length - 1}
+              step={1}
+              marks
+              getAriaValueText={(v) => gapAt(speeds[v] ?? difficulty.overallWpm)}
+              onChange={(_, v) => setGaps(speeds[v as number] ?? difficulty.overallWpm)}
+            />
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', color: 'text.secondary', mt: -0.5 }}>
+            <Typography variant="caption">Longer</Typography>
+            <Typography variant="caption">Shorter</Typography>
+          </Box>
+          <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
+            For words and messages. The letters themselves always play at the same speed.
+          </Typography>
+        </Box>
+        <Button variant="outlined" startIcon={<PlayArrowRounded />} onClick={() => void play('TEN')}>
+          Hear an example
+        </Button>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={settings.autoGaps}
+              onChange={(e) => setSettings({ autoGaps: e.target.checked })}
+            />
+          }
+          label="Adjust the gaps for me as I improve"
+        />
         <Choice
           label="Daily goal"
           value={profile.dailyGoalXp}
