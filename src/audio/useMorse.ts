@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { TUNING } from '../learning/tuning';
+import { useStore } from '../store/useStore';
+import { engine, type Playback, type PlayOptions } from './engine';
+
+export function playOptions(extra: Partial<PlayOptions> = {}): PlayOptions {
+  const { settings, difficulty } = useStore.getState().save;
+  return {
+    characterWpm: TUNING.characterWpm,
+    overallWpm: difficulty.overallWpm,
+    toneHz: settings.toneHz,
+    volume: settings.volume,
+    silent: settings.signalMode === 'flash',
+    vibration: settings.vibration,
+    ...extra,
+  };
+}
+
+export const playMorse = (text: string, extra?: Partial<PlayOptions>) => engine.play(text, playOptions(extra));
+
+/** One-off sounds outside a question, stopped when the component goes away. */
+export function useMorse() {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => () => engine.stop(), []);
+  const play = useCallback(async (text: string, extra?: Partial<PlayOptions>) => {
+    const playback = await playMorse(text, extra);
+    if (!playback) return false;
+    setPlaying(true);
+    const finished = await playback.done;
+    setPlaying(false);
+    return finished;
+  }, []);
+  return { play, playing, stop: () => engine.stop() };
+}
+
+export type PromptStatus = 'idle' | 'playing' | 'played' | 'blocked';
+
+/** Plays a question's sound and times the response to it. */
+export function usePrompt(text: string, extra: Partial<PlayOptions>, active: boolean) {
+  const [status, setStatus] = useState<PromptStatus>('idle');
+  const playback = useRef<Playback | null>(null);
+  const plays = useRef(0);
+  const interrupted = useRef(false);
+  const options = useRef(extra);
+  const isActive = useRef(active);
+  isActive.current = active;
+
+  const start = useCallback(async () => {
+    setStatus('playing');
+    const p = await playMorse(text, options.current);
+    if (!p) {
+      setStatus('blocked');
+      return;
+    }
+    playback.current = p;
+    plays.current++;
+    const finished = await p.done;
+    if (playback.current === p) setStatus(finished ? 'played' : 'idle');
+  }, [text]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => !cancelled && void start(), 250);
+    // An interrupted prompt starts afresh and isn't held against the learner.
+    const onVisibility = () => {
+      if (!isActive.current) return;
+      if (document.hidden) {
+        interrupted.current = true;
+        engine.stop();
+      } else {
+        plays.current = 0;
+        void start();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      engine.stop();
+    };
+  }, [start]);
+
+  /** Response time from the end of the last tone; null when it can't be judged. */
+  const measure = () => {
+    const replayed = plays.current > 1;
+    const p = playback.current;
+    if (!p || replayed || interrupted.current) return { ms: null, replayed };
+    const ms = Math.max(0, Math.round(performance.now() - p.endsAt));
+    return { ms: ms > TUNING.discardMs ? null : ms, replayed };
+  };
+
+  return { status, replay: start, measure };
+}

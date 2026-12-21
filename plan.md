@@ -45,7 +45,7 @@ Versions were checked against npm on 21 December 2026. Commit the lockfile.
 | Routing | React Router 8, hash routing | No server rewrites; share-link contents stay out of server requests |
 | State | Zustand 5 | One store with a small custom save layer, for the failure handling in section 8; lesson state stays in memory |
 | Validation | Zod 4 | Validates stored data, backups and share links |
-| Animation | Motion 15, `canvas-confetti` | Both respect reduced motion |
+| Animation | CSS animations, `canvas-confetti` | Both respect reduced motion |
 | Audio | Web Audio API, no library | Exact timing, no audio files |
 | Fonts | Fontsource: Fredoka, Nunito, JetBrains Mono | Self-hosted, so they work offline |
 | Offline | `vite-plugin-pwa` 2 | Precaches the whole app |
@@ -204,7 +204,7 @@ A pair lesson has about 25 prompts: 2 introductions, 8 recognize, 6 recall, 4 se
 ### Answer input
 
 - On phones, use the app's own on-screen keyboard; the system keyboard is slow and shifts the layout. Characters not yet learned are dimmed.
-- On computers, accept the physical keyboard. Number keys choose answers when the choices aren't digits. `Tab` replays and `Enter` continues, but only while the exercise area has focus, so normal keyboard navigation still works elsewhere.
+- On computers, accept the physical keyboard. Number keys choose answers when the choices aren't digits. The up arrow replays and `Enter` continues, but only while the exercise area has focus. `Tab` always moves focus as usual.
 
 ### Sending
 
@@ -440,7 +440,7 @@ Build this through MUI's theme with CSS variables and component overrides, not o
 
 ## 10. Accessibility
 
-- Target WCAG 2.2 AA. Everything works by keyboard, with visible focus and touch targets of at least 48 px.
+- Target WCAG 2.2 AA. Everything works by keyboard, with visible focus and touch targets of at least 48 px. The on-screen keyboard is the exception: ten keys across a 360 px phone are about 30 px wide, but at least 44 px tall.
 - **Flash mode** lets people who can't hear the tone learn by lamp, with optional vibration where supported. The lamp stays small (96 px maximum) because 20 WPM flashes faster than three times a second. Flash mode is off by default, shows a photosensitivity warning first, and never flashes the whole screen.
 - Honour reduced motion, replacing movement and confetti with simple fades. The lamp's feedback blink becomes a steady glow with the sound word.
 - Announce results politely to screen readers, never over a playing prompt. Replay buttons must not reveal the answer in their label.
