@@ -59,11 +59,32 @@ export function RadioRoom() {
   if (!text) {
     return (
       <ModeFrame title="Radio room">
-        <Box sx={{ flex: 1, display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 2, textAlign: 'center' }}>
+        <Box
+          sx={{
+            flex: 1,
+            display: 'grid',
+            placeContent: 'center',
+            justifyItems: 'center',
+            gap: 2,
+            textAlign: 'center',
+          }}
+        >
           <Dit mood="party" size={104} />
           <Typography variant="h1">Contact made!</Typography>
-          <Typography>{contact.name} in {contact.place}, call sign {contact.call}, signs off with best regards.</Typography>
-          <Button variant="contained" size="large" onClick={() => { setContact(newContact()); setStep(0); setClean(true); }}>Find another station</Button>
+          <Typography>
+            {contact.name} in {contact.place}, call sign {contact.call}, signs off with best regards.
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            onClick={() => {
+              setContact(newContact());
+              setStep(0);
+              setClean(true);
+            }}
+          >
+            Find another station
+          </Button>
         </Box>
       </ModeFrame>
     );
@@ -74,16 +95,34 @@ export function RadioRoom() {
       {sending ? (
         <>
           <Typography sx={{ textAlign: 'center' }}>Tell them you got it. R means “received”.</Typography>
-          <Send key={`${contact.call}${step}-${attempt}`} exercise={{ kind: 'send', char: 'R' }} known={known} outcome={answered?.outcome ?? null} onAnswer={answer} />
+          <Send
+            key={`${contact.call}${step}-${attempt}`}
+            exercise={{ kind: 'send', char: 'R' }}
+            known={known}
+            outcome={answered?.outcome ?? null}
+            onAnswer={answer}
+          />
         </>
       ) : (
         <Copy
-          key={`${contact.call}${step}`} title={TITLES[line] ?? 'Copy the line'} exercise={{ kind: 'copy', text }} known={known}
-          outcome={answered?.outcome ?? null} onAnswer={answer}
+          key={`${contact.call}${step}`}
+          title={TITLES[line] ?? 'Copy the line'}
+          exercise={{ kind: 'copy', text }}
+          known={known}
+          outcome={answered?.outcome ?? null}
+          onAnswer={answer}
           play={{ toneHz: contact.toneHz, staticLevel: contact.staticLevel, fading: true }}
         />
       )}
-      {answered && <Feedback key={`${step}-${attempt}`} outcome={answered.outcome} extra={answered.extra} seed={step} onContinue={next} />}
+      {answered && (
+        <Feedback
+          key={`${step}-${attempt}`}
+          outcome={answered.outcome}
+          extra={answered.extra}
+          seed={step}
+          onContinue={next}
+        />
+      )}
     </ModeFrame>
   );
 }

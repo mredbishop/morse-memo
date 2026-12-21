@@ -7,8 +7,12 @@ import { phrases, STORIES } from './stories';
 import { charactersIn, charactersUpTo, UNITS } from './units';
 import { WORDS } from './words';
 
-const stray = (text: string, unit: number) =>
-  [...new Set([...tokenize(text).filter((c) => c !== ' ' && !charactersUpTo(unit).includes(c)), ...unsupportedIn(text)])];
+const stray = (text: string, unit: number) => [
+  ...new Set([
+    ...tokenize(text).filter((c) => c !== ' ' && !charactersUpTo(unit).includes(c)),
+    ...unsupportedIn(text),
+  ]),
+];
 
 describe('content', () => {
   it('has 46 lessons with unique ids', () => {
@@ -22,7 +26,11 @@ describe('content', () => {
     expect(new Set(all).size).toBe(43);
   });
   it.each(UNITS.map((u) => u.id))('unit %i only uses characters taught so far', (id) => {
-    const texts = [...(WORDS[id] ?? []), ...(STORIES[id] ?? []).map((s) => s.text), UNITS[id - 1]?.finale ?? ''];
+    const texts = [
+      ...(WORDS[id] ?? []),
+      ...(STORIES[id] ?? []).map((s) => s.text),
+      UNITS[id - 1]?.finale ?? '',
+    ];
     expect(texts.filter((t) => stray(t, id).length > 0)).toEqual([]);
     expect((STORIES[id] ?? []).length).toBe(2);
   });
@@ -37,7 +45,8 @@ describe('content', () => {
     const random = seeded(3);
     for (const digits of ['12', '1234', '1234567890']) {
       const known = [...charactersUpTo(6), ...digits];
-      for (let i = 0; i < 100; i++) expect([...numberPhrase(known, random)].every((c) => c === ' ' || known.includes(c))).toBe(true);
+      for (let i = 0; i < 100; i++)
+        expect([...numberPhrase(known, random)].every((c) => c === ' ' || known.includes(c))).toBe(true);
     }
     for (let i = 0; i < 50; i++) expect(radioCall(random).lines.flatMap((l) => stray(l, 7))).toEqual([]);
   });

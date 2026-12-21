@@ -13,7 +13,12 @@ interface Props {
 }
 
 /** One big straight key, for touch, mouse or the Space bar. */
-export function Keyer({ onPress, onRelease, disabled = false, label = 'Morse key: hold for dah, tap for dit' }: Props) {
+export function Keyer({
+  onPress,
+  onRelease,
+  disabled = false,
+  label = 'Morse key: hold for dah, tap for dit',
+}: Props) {
   const { toneHz, volume, signalMode, vibration } = useSettings();
   const downAt = useRef<number | null>(null);
   const [down, setDown] = useState(false);
@@ -29,15 +34,18 @@ export function Keyer({ onPress, onRelease, disabled = false, label = 'Morse key
     if (vibration) navigator.vibrate?.(2000);
     onPress?.();
   };
-  const release = useCallback((count = true) => {
-    const start = downAt.current;
-    if (start === null) return;
-    downAt.current = null;
-    setDown(false);
-    engine.keyUp();
-    if (vibration) navigator.vibrate?.(0);
-    if (count) onRelease(performance.now() - start, start);
-  }, [onRelease, vibration]);
+  const release = useCallback(
+    (count = true) => {
+      const start = downAt.current;
+      if (start === null) return;
+      downAt.current = null;
+      setDown(false);
+      engine.keyUp();
+      if (vibration) navigator.vibrate?.(0);
+      if (count) onRelease(performance.now() - start, start);
+    },
+    [onRelease, vibration],
+  );
 
   useEffect(() => {
     const abort = () => release(false);
@@ -48,7 +56,12 @@ export function Keyer({ onPress, onRelease, disabled = false, label = 'Morse key
 
   return (
     <Box
-      ref={ref} component="button" type="button" aria-label={label} disabled={disabled} data-testid="keyer"
+      ref={ref}
+      component="button"
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      data-testid="keyer"
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -69,13 +82,28 @@ export function Keyer({ onPress, onRelease, disabled = false, label = 'Morse key
       }}
       onBlur={() => release(false)}
       sx={(t) => ({
-        width: '100%', height: { xs: 168, sm: 200 }, border: 0, borderRadius: '32px', cursor: 'pointer', p: 0,
-        display: 'grid', placeItems: 'center', alignContent: 'center', gap: 0.5,
-        font: 'inherit', fontWeight: 800, color: '#0B1B2B',
+        width: '100%',
+        height: { xs: 168, sm: 200 },
+        border: 0,
+        borderRadius: '32px',
+        cursor: 'pointer',
+        p: 0,
+        display: 'grid',
+        placeItems: 'center',
+        alignContent: 'center',
+        gap: 0.5,
+        font: 'inherit',
+        fontWeight: 800,
+        color: '#0B1B2B',
         background: down ? '#FFD680' : '#FFC145',
-        boxShadow: down ? `0 2px 0 ${t.palette.primary.dark}, 0 0 40px ${t.palette.glow}` : `0 10px 0 ${t.palette.primary.dark}`,
+        boxShadow: down
+          ? `0 2px 0 ${t.palette.primary.dark}, 0 0 40px ${t.palette.glow}`
+          : `0 10px 0 ${t.palette.primary.dark}`,
         transform: down ? 'translateY(8px)' : 'none',
-        touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none',
+        touchAction: 'none',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        WebkitTouchCallout: 'none',
         '&:disabled': { opacity: 0.5, cursor: 'default' },
       })}
     >

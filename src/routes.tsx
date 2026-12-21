@@ -13,23 +13,61 @@ export const router = createHashRouter([
     errorElement: <ErrorScreen />,
     hydrateFallbackElement: <></>,
     children: [
-      { path: '/welcome', lazy: async () => ({ Component: (await import('./features/onboarding/Onboarding')).Onboarding }) },
-      { path: '/m/:payload', lazy: async () => ({ Component: (await import('./features/message/ReadMessage')).ReadMessage }) },
+      {
+        path: '/welcome',
+        lazy: async () => ({ Component: (await import('./features/onboarding/Onboarding')).Onboarding }),
+      },
+      {
+        path: '/m/:payload',
+        lazy: async () => ({ Component: (await import('./features/message/ReadMessage')).ReadMessage }),
+      },
       {
         loader: onboarded,
         children: [
-          { path: '/lesson/:lessonId', lazy: async () => ({ Component: (await import('./features/lesson/LessonRoute')).LessonRoute }) },
-          { path: '/test-out/:unitId', lazy: async () => ({ Component: (await import('./features/lesson/LessonRoute')).TestOutRoute }) },
-          { path: '/review', lazy: async () => ({ Component: (await import('./features/review/ReviewRoute')).ReviewRoute }) },
-          { path: '/practice/:mode', lazy: async () => ({ Component: (await import('./features/practice/PracticeMode')).PracticeMode }) },
+          {
+            path: '/lesson/:lessonId',
+            lazy: async () => ({ Component: (await import('./features/lesson/LessonRoute')).LessonRoute }),
+          },
+          {
+            path: '/test-out/:unitId',
+            lazy: async () => ({ Component: (await import('./features/lesson/LessonRoute')).TestOutRoute }),
+          },
+          {
+            path: '/review',
+            lazy: async () => ({ Component: (await import('./features/review/ReviewRoute')).ReviewRoute }),
+          },
+          {
+            path: '/practice/:mode',
+            lazy: async () => ({
+              Component: (await import('./features/practice/PracticeMode')).PracticeMode,
+            }),
+          },
           {
             element: <Shell />,
             children: [
               { path: '/', element: <MapScreen /> },
-              { path: '/practice', lazy: async () => ({ Component: (await import('./features/practice/PracticeHub')).PracticeHub }) },
-              { path: '/codebook', lazy: async () => ({ Component: (await import('./features/codebook/Codebook')).Codebook }) },
-              { path: '/progress', lazy: async () => ({ Component: (await import('./features/progress/ProgressScreen')).ProgressScreen }) },
-              { path: '/settings', lazy: async () => ({ Component: (await import('./features/settings/SettingsScreen')).SettingsScreen }) },
+              {
+                path: '/practice',
+                lazy: async () => ({
+                  Component: (await import('./features/practice/PracticeHub')).PracticeHub,
+                }),
+              },
+              {
+                path: '/codebook',
+                lazy: async () => ({ Component: (await import('./features/codebook/Codebook')).Codebook }),
+              },
+              {
+                path: '/progress',
+                lazy: async () => ({
+                  Component: (await import('./features/progress/ProgressScreen')).ProgressScreen,
+                }),
+              },
+              {
+                path: '/settings',
+                lazy: async () => ({
+                  Component: (await import('./features/settings/SettingsScreen')).SettingsScreen,
+                }),
+              },
             ],
           },
         ],

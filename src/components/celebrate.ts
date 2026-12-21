@@ -4,7 +4,14 @@ import confetti from 'canvas-confetti';
 export function celebrate(big = false) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  Object.assign(canvas.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '2000' });
+  Object.assign(canvas.style, {
+    position: 'fixed',
+    inset: '0',
+    width: '100%',
+    height: '100%',
+    pointerEvents: 'none',
+    zIndex: '2000',
+  });
   document.body.append(canvas);
   const fire = confetti.create(canvas, { resize: true, useWorker: false });
   const colors = ['#FFC145', '#4FE0B5', '#FF7A6B', '#B69CFF', '#F4F1E8'];

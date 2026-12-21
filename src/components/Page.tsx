@@ -8,7 +8,18 @@ export function Page({ title, intro, children }: { title: string; intro?: ReactN
     window.scrollTo(0, 0);
   }, [title]);
   return (
-    <Box component="main" sx={{ maxWidth: 720, mx: 'auto', px: 2, py: 2.5, display: 'grid', gap: 2.5, gridTemplateColumns: 'minmax(0, 1fr)' }}>
+    <Box
+      component="main"
+      sx={{
+        maxWidth: 720,
+        mx: 'auto',
+        px: 2,
+        py: 2.5,
+        display: 'grid',
+        gap: 2.5,
+        gridTemplateColumns: 'minmax(0, 1fr)',
+      }}
+    >
       <Box>
         <Typography variant="h1">{title}</Typography>
         {intro && <Typography sx={{ color: 'text.secondary', mt: 0.75 }}>{intro}</Typography>}

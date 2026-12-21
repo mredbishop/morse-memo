@@ -15,10 +15,12 @@ export type BackupResult = { ok: true; save: SaveData; exportedAt: string } | { 
 
 const NOT_BACKUP = "This isn't a Morse Memo backup. Choose a file named morse-memo-backup.";
 const NEWER = 'This backup came from a newer version of Morse Memo. Update the app, then try again.';
-const DAMAGED = 'This backup is damaged or incomplete, so it can’t be restored. Your current progress is unchanged.';
+const DAMAGED =
+  'This backup is damaged or incomplete, so it can’t be restored. Your current progress is unchanged.';
 
 export function readBackup(text: string): BackupResult {
-  if (text.length > MAX_BACKUP_BYTES) return { ok: false, message: 'That file is too big to be a Morse Memo backup.' };
+  if (text.length > MAX_BACKUP_BYTES)
+    return { ok: false, message: 'That file is too big to be a Morse Memo backup.' };
   let value: unknown;
   try {
     value = JSON.parse(text.trim());
@@ -31,6 +33,9 @@ export function readBackup(text: string): BackupResult {
   if (typeof format === 'number' && format > FORMAT) return { ok: false, message: NEWER };
   const parsed = parseSave(data);
   if (!parsed.ok) return { ok: false, message: parsed.reason === 'newer' ? NEWER : DAMAGED };
-  const date = typeof exportedAt === 'string' && !Number.isNaN(Date.parse(exportedAt)) ? exportedAt : parsed.save.createdAt;
+  const date =
+    typeof exportedAt === 'string' && !Number.isNaN(Date.parse(exportedAt))
+      ? exportedAt
+      : parsed.save.createdAt;
   return { ok: true, save: parsed.save, exportedAt: date };
 }

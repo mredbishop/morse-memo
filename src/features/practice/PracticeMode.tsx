@@ -17,12 +17,19 @@ export function PracticeMode() {
   const [open] = useState(() => def?.open(useStore.getState().save) ?? false);
   if (!open) return <Navigate to="/practice" replace />;
   switch (mode) {
-    case 'mixups': return <LessonFlow build={(s) => buildMixUps(s, Math.random)} onRetry={() => navigate(0)} />;
-    case 'stream': return <WordStream key="stream" />;
-    case 'storm': return <WordStream key="storm" storm />;
-    case 'key': return <StraightKey />;
-    case 'speed': return <SpeedRun />;
-    case 'radio': return <RadioRoom />;
-    default: return <WriteMessage />;
+    case 'mixups':
+      return <LessonFlow build={(s) => buildMixUps(s, Math.random)} onRetry={() => navigate(0)} />;
+    case 'stream':
+      return <WordStream key="stream" />;
+    case 'storm':
+      return <WordStream key="storm" storm />;
+    case 'key':
+      return <StraightKey />;
+    case 'speed':
+      return <SpeedRun />;
+    case 'radio':
+      return <RadioRoom />;
+    default:
+      return <WriteMessage />;
   }
 }

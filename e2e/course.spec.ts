@@ -8,7 +8,9 @@ test('a new learner finishes their first lesson by keyboard', async ({ page }) =
   await page.getByLabel('Your name (optional)').fill('Robin');
   await page.getByRole('button', { name: 'Learn my first letters' }).press('Enter');
   const kinds = await playLesson(page);
-  expect([...kinds].sort()).toEqual(['Decode the word', 'Type what you hear', 'Which one did you hear?', 'introduce', 'send'].sort());
+  expect([...kinds].sort()).toEqual(
+    ['Decode the word', 'Type what you hear', 'Which one did you hear?', 'introduce', 'send'].sort(),
+  );
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('link', { name: 'Continue: A N' })).toBeVisible();
   const save = await saved(page);

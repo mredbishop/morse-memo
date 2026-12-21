@@ -25,8 +25,16 @@ export function AnswerPad({ known, onKey, onBackspace, disabled = false }: Props
   const height = rows.length > 3 ? 44 : 52;
   return (
     <Box
-      role="group" aria-label="Answer keyboard"
-      sx={{ display: 'grid', gap: 0.6, width: '100%', userSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'manipulation' }}
+      role="group"
+      aria-label="Answer keyboard"
+      sx={{
+        display: 'grid',
+        gap: 0.6,
+        width: '100%',
+        userSelect: 'none',
+        WebkitTouchCallout: 'none',
+        touchAction: 'manipulation',
+      }}
       onContextMenu={(e) => e.preventDefault()}
     >
       {rows.map((row, i) => (
@@ -35,15 +43,30 @@ export function AnswerPad({ known, onKey, onBackspace, disabled = false }: Props
             const off = disabled || !has.has(ch);
             return (
               <ButtonBase
-                key={ch} disabled={off} aria-label={nameOf(ch)}
+                key={ch}
+                disabled={off}
+                aria-label={nameOf(ch)}
                 // Keeps focus on the exercise, so the physical keyboard carries on working.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onKey(ch)}
                 sx={(t) => ({
-                  flex: '1 1 0', maxWidth: 58, height, borderRadius: '10px', fontFamily: 'h1.fontFamily',
-                  fontSize: ch.length > 1 ? 15 : 20, fontWeight: 600, color: 'text.primary', bgcolor: 'raised',
-                  boxShadow: `0 3px 0 ${t.palette.edge}`, border: `1px solid ${t.palette.divider}`,
-                  '&:active': { transform: 'translateY(2px)', boxShadow: 'none', bgcolor: 'primary.main', color: 'primary.contrastText' },
+                  flex: '1 1 0',
+                  maxWidth: 58,
+                  height,
+                  borderRadius: '10px',
+                  fontFamily: 'h1.fontFamily',
+                  fontSize: ch.length > 1 ? 15 : 20,
+                  fontWeight: 600,
+                  color: 'text.primary',
+                  bgcolor: 'raised',
+                  boxShadow: `0 3px 0 ${t.palette.edge}`,
+                  border: `1px solid ${t.palette.divider}`,
+                  '&:active': {
+                    transform: 'translateY(2px)',
+                    boxShadow: 'none',
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                  },
                   '&.Mui-disabled': { opacity: has.has(ch) ? 0.7 : 0.28, boxShadow: 'none' },
                 })}
               >
@@ -53,8 +76,18 @@ export function AnswerPad({ known, onKey, onBackspace, disabled = false }: Props
           })}
           {onBackspace && row === LETTERS[2] && (
             <ButtonBase
-              aria-label="Delete last letter" disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onBackspace}
-              sx={(t) => ({ flex: '1.5 1 0', maxWidth: 80, height, borderRadius: '10px', color: 'accentText', border: `1px solid ${t.palette.divider}` })}
+              aria-label="Delete last letter"
+              disabled={disabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={onBackspace}
+              sx={(t) => ({
+                flex: '1.5 1 0',
+                maxWidth: 80,
+                height,
+                borderRadius: '10px',
+                color: 'accentText',
+                border: `1px solid ${t.palette.divider}`,
+              })}
             >
               <BackspaceRounded fontSize="small" />
             </ButtonBase>

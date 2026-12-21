@@ -20,10 +20,15 @@ writeFileSync('public/icons/favicon.svg', tile(22, 3.1));
 const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [name, px, radius, scale] of [
-  ['icon-192', 192, 22, 3], ['icon-512', 512, 22, 3], ['maskable-512', 512, 0, 2.3], ['apple-touch-icon', 180, 0, 2.8],
+  ['icon-192', 192, 22, 3],
+  ['icon-512', 512, 22, 3],
+  ['maskable-512', 512, 0, 2.3],
+  ['apple-touch-icon', 180, 0, 2.8],
 ]) {
   await page.setViewportSize({ width: px, height: px });
-  await page.setContent(`<style>*{margin:0}svg{display:block;width:100vw;height:100vh}</style>${tile(radius, scale)}`);
+  await page.setContent(
+    `<style>*{margin:0}svg{display:block;width:100vw;height:100vh}</style>${tile(radius, scale)}`,
+  );
   await page.screenshot({ path: `public/icons/${name}.png`, omitBackground: true });
 }
 await browser.close();

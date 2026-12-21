@@ -12,11 +12,11 @@ type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 export const MIGRATIONS: Record<number, Migration> = {};
 
 export type ParseResult =
-  | { ok: true; save: SaveData; migrated: boolean }
-  | { ok: false; reason: 'damaged' | 'newer' };
+  { ok: true; save: SaveData; migrated: boolean } | { ok: false; reason: 'damaged' | 'newer' };
 
 export function parseSave(data: unknown, migrations = MIGRATIONS): ParseResult {
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) return { ok: false, reason: 'damaged' };
+  if (typeof data !== 'object' || data === null || Array.isArray(data))
+    return { ok: false, reason: 'damaged' };
   let value = data as Record<string, unknown>;
   let version = value.version;
   if (typeof version !== 'number' || !Number.isInteger(version)) return { ok: false, reason: 'damaged' };

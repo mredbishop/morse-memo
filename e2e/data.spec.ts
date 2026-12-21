@@ -17,9 +17,13 @@ test('backup, reset, restore and undo', async ({ page }) => {
   await page.getByRole('button', { name: 'Erase everything' }).click();
   await page.getByRole('button', { name: 'I have a backup' }).click();
 
-  await page.getByTestId('backup-file').setInputFiles({ name: 'holiday.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await page
+    .getByTestId('backup-file')
+    .setInputFiles({ name: 'holiday.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
   await expect(page.getByText("This isn't a Morse Memo backup")).toBeVisible();
-  await page.getByTestId('backup-file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  await page
+    .getByTestId('backup-file')
+    .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(text) });
   await expect(page.getByRole('row', { name: 'Total XP 0 930' })).toBeVisible();
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await expect(page.getByText('Ahoy, Robin!')).toBeVisible();
@@ -68,14 +72,23 @@ test('installs, and works with no connection', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: 'Harbour map' })).toBeAttached();
   // Every screen, including ones never opened while online.
   for (const [path, text] of [
-    ['/practice', 'Practice'], ['/codebook', 'Codebook'], ['/progress', 'Progress'], ['/settings', 'Settings'],
-    ['/lesson/u4-words', 'Type what you hear'], ['/practice/radio', 'Who’s calling?'], ['/review', 'Daily review'],
+    ['/practice', 'Practice'],
+    ['/codebook', 'Codebook'],
+    ['/progress', 'Progress'],
+    ['/settings', 'Settings'],
+    ['/lesson/u4-words', 'Type what you hear'],
+    ['/practice/radio', 'Who’s calling?'],
+    ['/review', 'Daily review'],
   ] as const) {
     await page.goto(`/#${path}`);
     await expect(page.getByRole('heading', { name: text, exact: true, level: 1 })).toBeVisible();
   }
   const fonts = await page.evaluate(async () => {
-    const loaded = await Promise.all(['16px "Fredoka Variable"', '16px "Nunito Variable"', '16px "JetBrains Mono Variable"'].map((f) => document.fonts.load(f)));
+    const loaded = await Promise.all(
+      ['16px "Fredoka Variable"', '16px "Nunito Variable"', '16px "JetBrains Mono Variable"'].map((f) =>
+        document.fonts.load(f),
+      ),
+    );
     return loaded.map((f) => f.length);
   });
   expect(fonts).toEqual([1, 1, 1]);

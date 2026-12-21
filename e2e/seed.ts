@@ -18,15 +18,23 @@ export function saveAfter(units: number, now = new Date()): SaveData {
   });
   save.course.unlockedUnit = Math.min(8, units + 1);
   save.course.passed = UNITS.slice(0, units).map((u) => u.id);
-  for (const u of save.course.passed) for (const l of lessonsIn(u)) {
-    save.course.lessons[l.id] = { completions: 1, bestAccuracy: 0.95, lastAt: now.toISOString(), day: addDays(today, -1), dayCount: 1 };
-  }
+  for (const u of save.course.passed)
+    for (const l of lessonsIn(u)) {
+      save.course.lessons[l.id] = {
+        completions: 1,
+        bestAccuracy: 0.95,
+        lastAt: now.toISOString(),
+        day: addDays(today, -1),
+        dayCount: 1,
+      };
+    }
   for (let i = 1; i <= units * 4; i++) {
     save.xp.byDay[addDays(today, -i)] = 10 + ((i * 17) % 45);
     save.speedByDay[addDays(today, -i)] = Math.max(5, 12 - Math.floor(i / 4));
   }
   save.xp.total = units * 310;
-  if (units) save.streak = { current: units * 4, longest: units * 4, lastDay: addDays(today, -1), freezes: 1 };
+  if (units)
+    save.streak = { current: units * 4, longest: units * 4, lastDay: addDays(today, -1), freezes: 1 };
   save.lastBackupAt = now.toISOString();
   return save;
 }

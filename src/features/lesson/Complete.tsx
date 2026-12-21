@@ -40,16 +40,22 @@ function Stat({ icon, value, label }: { icon: ReactNode; value: string; label: s
     <Card sx={{ p: 1.5, textAlign: 'center', display: 'grid', justifyItems: 'center' }}>
       <Box sx={{ color: 'accentText', display: 'grid' }}>{icon}</Box>
       <Typography sx={{ fontFamily: 'h1.fontFamily', fontWeight: 600, fontSize: 24 }}>{value}</Typography>
-      <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>{label}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
+        {label}
+      </Typography>
     </Card>
   );
 }
 
 const Characters = ({ title, list }: { title: string; list: string[] }) => (
   <Box>
-    <Typography variant="h3" component="h2" sx={{ mb: 1 }}>{title}</Typography>
+    <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
+      {title}
+    </Typography>
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-      {list.map((c) => <Chip key={c} label={labelOf(c)} sx={{ fontWeight: 800, fontSize: 16 }} />)}
+      {list.map((c) => (
+        <Chip key={c} label={labelOf(c)} sx={{ fontWeight: 800, fontSize: 16 }} />
+      ))}
     </Box>
   </Box>
 );
@@ -64,7 +70,20 @@ export function Complete(p: CompleteProps) {
   }, [big, good, reduced]);
 
   return (
-    <Box component="main" sx={{ maxWidth: 560, minHeight: '100dvh', mx: 'auto', px: 2, pt: 'calc(24px + env(safe-area-inset-top))', pb: 'calc(20px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box
+      component="main"
+      sx={{
+        maxWidth: 560,
+        minHeight: '100dvh',
+        mx: 'auto',
+        px: 2,
+        pt: 'calc(24px + env(safe-area-inset-top))',
+        pb: 'calc(20px + env(safe-area-inset-bottom))',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2.5,
+      }}
+    >
       <Box sx={{ textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 1.5 }}>
         <Dit mood={p.mood ?? 'party'} size={104} />
         <Typography variant="h1">{p.title}</Typography>
@@ -73,19 +92,33 @@ export function Complete(p: CompleteProps) {
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
         <Stat icon={<BoltRounded />} value={`+${p.xp}`} label="XP" />
         <Stat icon={<LocalFireDepartmentRounded />} value={String(p.streak)} label="Day streak" />
-        {p.accuracy !== null && <Stat icon={<CheckCircleRounded />} value={`${Math.round(p.accuracy * 100)}%`} label="Accuracy" />}
-        {p.medianMs != null && <Stat icon={<SpeedRounded />} value={`${(p.medianMs / 1000).toFixed(1)} s`} label="Typical response" />}
+        {p.accuracy !== null && (
+          <Stat icon={<CheckCircleRounded />} value={`${Math.round(p.accuracy * 100)}%`} label="Accuracy" />
+        )}
+        {p.medianMs != null && (
+          <Stat
+            icon={<SpeedRounded />}
+            value={`${(p.medianMs / 1000).toFixed(1)} s`}
+            label="Typical response"
+          />
+        )}
       </Box>
       {!!p.freezesUsed && (
         <Alert severity="info" icon={<AcUnitRounded />}>
-          Welcome back! {p.freezesUsed === 1 ? 'A streak freeze' : `${p.freezesUsed} streak freezes`} kept your streak afloat.
+          Welcome back! {p.freezesUsed === 1 ? 'A streak freeze' : `${p.freezesUsed} streak freezes`} kept
+          your streak afloat.
         </Alert>
       )}
       {p.earned?.map((x) => (
-        <Card key={x.id} sx={{ p: 2, display: 'flex', gap: 2, alignItems: 'center', borderColor: 'secondary.main' }}>
+        <Card
+          key={x.id}
+          sx={{ p: 2, display: 'flex', gap: 2, alignItems: 'center', borderColor: 'secondary.main' }}
+        >
           <EmojiEventsRounded sx={{ color: 'secondary.main', fontSize: 36 }} />
           <Box>
-            <Typography variant="h3" component="p">{x.title}</Typography>
+            <Typography variant="h3" component="p">
+              {x.title}
+            </Typography>
             <Typography sx={{ color: 'text.secondary' }}>New milestone</Typography>
           </Box>
         </Card>

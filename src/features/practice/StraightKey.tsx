@@ -14,13 +14,39 @@ export function StraightKey() {
   return (
     <ModeFrame title="Straight key" heading>
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, justifyContent: 'center' }}>
-        <Typography sx={{ textAlign: 'center' }}>Send anything. Pause briefly between letters, and longer between words.</Typography>
-        <Box role="log" aria-label="Decoded text" sx={(t) => ({ minHeight: 160, p: 2, borderRadius: '20px', bgcolor: 'background.paper', border: `2px solid ${t.palette.divider}`, fontFamily: MONO, fontSize: 26, fontWeight: 700, letterSpacing: 2, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' })}>
-          {tokens.map(showToken).join('') || <Typography component="span" sx={{ color: 'text.secondary' }}>Your message appears here</Typography>}
+        <Typography sx={{ textAlign: 'center' }}>
+          Send anything. Pause briefly between letters, and longer between words.
+        </Typography>
+        <Box
+          role="log"
+          aria-label="Decoded text"
+          sx={(t) => ({
+            minHeight: 160,
+            p: 2,
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            border: `2px solid ${t.palette.divider}`,
+            fontFamily: MONO,
+            fontSize: 26,
+            fontWeight: 700,
+            letterSpacing: 2,
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere',
+          })}
+        >
+          {tokens.map(showToken).join('') || (
+            <Typography component="span" sx={{ color: 'text.secondary' }}>
+              Your message appears here
+            </Typography>
+          )}
         </Box>
-        <Button onClick={reset} disabled={!tokens.length}>Clear</Button>
+        <Button onClick={reset} disabled={!tokens.length}>
+          Clear
+        </Button>
       </Box>
-      <Box sx={{ pb: 1.5 }}><Keyer onPress={onPress} onRelease={onRelease} /></Box>
+      <Box sx={{ pb: 1.5 }}>
+        <Keyer onPress={onPress} onRelease={onRelease} />
+      </Box>
     </ModeFrame>
   );
 }

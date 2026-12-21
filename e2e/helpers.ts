@@ -20,21 +20,28 @@ const RECORDER = () => {
 };
 
 export const test = base.extend<{ problems: string[] }>({
-  problems: [async ({ page }, use) => {
-    const problems: string[] = [];
-    page.on('pageerror', (e) => problems.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
-    await page.addInitScript(RECORDER);
-    await use(problems);
-    // Covers crashes and anything the security policy blocks.
-    expect(problems).toEqual([]);
-  }, { auto: true }],
+  problems: [
+    async ({ page }, use) => {
+      const problems: string[] = [];
+      page.on('pageerror', (e) => problems.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') problems.push(m.text());
+      });
+      await page.addInitScript(RECORDER);
+      await use(problems);
+      // Covers crashes and anything the security policy blocks.
+      expect(problems).toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 export { expect };
 
 /** The characters in the most recently scheduled sound. */
 export async function listen(page: Page): Promise<string[]> {
-  const tones = await page.evaluate(() => (window as unknown as { tones: { from: number; to: number }[] }).tones);
+  const tones = await page.evaluate(
+    () => (window as unknown as { tones: { from: number; to: number }[] }).tones,
+  );
   const out: string[] = [];
   let pattern = '';
   tones.forEach((t, i) => {
@@ -48,13 +55,19 @@ export async function listen(page: Page): Promise<string[]> {
   return out;
 }
 
-const forget = (page: Page) => page.evaluate(() => { (window as unknown as { tones: unknown[] }).tones = []; });
+const forget = (page: Page) =>
+  page.evaluate(() => {
+    (window as unknown as { tones: unknown[] }).tones = [];
+  });
 
 /** Plays the open lesson to its results screen using only the keyboard. */
 export async function playLesson(page: Page, answer: (heard: string) => string = (c) => c) {
   const stage = page.getByTestId('exercise');
   const feedback = page.getByTestId('feedback');
-  const heading = page.getByRole('heading', { level: 1, name: /Lesson complete|is lit!|Nearly there|All caught up/ });
+  const heading = page.getByRole('heading', {
+    level: 1,
+    name: /Lesson complete|is lit!|Nearly there|All caught up/,
+  });
   const kinds = new Set<string>();
   for (let i = 0; i < 80; i++) {
     await expect(stage.or(heading).first()).toBeVisible();
@@ -90,4 +103,5 @@ export async function playLesson(page: Page, answer: (heard: string) => string =
   throw new Error('The lesson never finished');
 }
 
-export const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('morse-memo') ?? 'null'));
+export const saved = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('morse-memo') ?? 'null'));

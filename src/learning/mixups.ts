@@ -3,7 +3,12 @@ import type { CharacterAnswer } from './types';
 import { TUNING } from './tuning';
 
 export const SEED_PAIRS: [string, string][] = [
-  ['H', 'S'], ['U', 'V'], ['B', 'D'], ['5', 'H'], ['4', 'V'], ['6', 'B'],
+  ['H', 'S'],
+  ['U', 'V'],
+  ['B', 'D'],
+  ['5', 'H'],
+  ['4', 'V'],
+  ['6', 'B'],
 ];
 
 export const pairKey = (a: string, b: string) => [a, b].sort().join('>');
@@ -47,4 +52,6 @@ export function drillPairs(save: SaveData, known: string[]): [string, string][] 
 }
 
 export const partnersOf = (save: SaveData, ch: string, known: string[]) =>
-  drillPairs(save, known).filter((p) => p.includes(ch)).map(([a, b]) => (a === ch ? b : a));
+  drillPairs(save, known)
+    .filter((p) => p.includes(ch))
+    .map(([a, b]) => (a === ch ? b : a));

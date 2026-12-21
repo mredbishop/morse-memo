@@ -17,12 +17,15 @@ function Lesson({ id }: { id: string }) {
   const tuneUp = Number(/^u([1-8])-tuneup$/.exec(id)?.[1] ?? 0);
   const def = lessonById(id);
   // Decided once: finishing a lesson changes what's open.
-  const [open] = useState(() => isLessonOpen(useStore.getState().save, tuneUp ? `u${tuneUp}-checkpoint` : id));
+  const [open] = useState(() =>
+    isLessonOpen(useStore.getState().save, tuneUp ? `u${tuneUp}-checkpoint` : id),
+  );
   if (!def && !tuneUp) return <Navigate to="/" replace />;
   if (!open) return <Navigate to="/" replace state={{ locked: true }} />;
   return (
     <LessonFlow
-      key={attempt} onRetry={() => setAttempt((n) => n + 1)}
+      key={attempt}
+      onRetry={() => setAttempt((n) => n + 1)}
       build={(save) => (def ? buildLesson(def, save, Math.random) : buildTuneUp(tuneUp, save, Math.random))}
     />
   );
@@ -34,6 +37,10 @@ export function TestOutRoute() {
   const unit = unitById(Number(unitId));
   if (!unit) return <Navigate to="/" replace />;
   return (
-    <LessonFlow key={`${unit.id}-${attempt}`} onRetry={() => setAttempt((n) => n + 1)} build={() => buildTestOut(unit.id, Math.random)} />
+    <LessonFlow
+      key={`${unit.id}-${attempt}`}
+      onRetry={() => setAttempt((n) => n + 1)}
+      build={() => buildTestOut(unit.id, Math.random)}
+    />
   );
 }

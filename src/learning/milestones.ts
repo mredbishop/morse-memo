@@ -14,7 +14,11 @@ export const MILESTONES: Milestone[] = [
   { id: 'first-word', title: 'First word', detail: 'Decode a whole word' },
   { id: 'first-sentence', title: 'First message', detail: 'Finish a story' },
   { id: 'first-send', title: 'Steady hand', detail: 'Send a character with good timing' },
-  ...UNITS.map((u) => ({ id: `unit-${u.id}`, title: `${u.name} lit`, detail: `Pass the unit ${u.id} checkpoint` })),
+  ...UNITS.map((u) => ({
+    id: `unit-${u.id}`,
+    title: `${u.name} lit`,
+    detail: `Pass the unit ${u.id} checkpoint`,
+  })),
   { id: 'wpm-5', title: '5 words per minute', detail: 'Copy 25 characters in Word stream at 5 WPM' },
   { id: 'wpm-10', title: '10 words per minute', detail: 'Copy 25 characters in Word stream at 10 WPM' },
   { id: 'streak-7', title: 'One week afloat', detail: 'Reach a 7-day streak' },
@@ -27,7 +31,9 @@ export type MilestoneEvent = 'word' | 'story' | 'good-send' | 'radio';
 
 /** Adds anything newly earned and says what it was. */
 export function award(
-  save: SaveData, events: MilestoneEvent[], now: Date,
+  save: SaveData,
+  events: MilestoneEvent[],
+  now: Date,
 ): { save: SaveData; earned: Milestone[] } {
   const letters = charactersUpTo(6);
   const reached: Record<string, boolean> = {

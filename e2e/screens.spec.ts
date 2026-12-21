@@ -3,8 +3,19 @@ import { expect, test } from './helpers';
 import { open, saveAfter } from './seed';
 
 const SCREENS = [
-  '/', '/practice', '/codebook', '/progress', '/settings', '/review', '/lesson/u6-words', '/lesson/u1-pair1',
-  '/test-out/8', '/practice/message', '/practice/key', '/practice/radio', '/practice/speed',
+  '/',
+  '/practice',
+  '/codebook',
+  '/progress',
+  '/settings',
+  '/review',
+  '/lesson/u6-words',
+  '/lesson/u1-pair1',
+  '/test-out/8',
+  '/practice/message',
+  '/practice/key',
+  '/practice/radio',
+  '/practice/speed',
 ];
 
 for (const theme of ['night', 'day'] as const) {
@@ -16,9 +27,21 @@ for (const theme of ['night', 'day'] as const) {
       await open(page, path, save);
       await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-      expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target + ' ' + n.failureSummary).join(' | ')}`)).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        violations.map(
+          (v) =>
+            `${v.id}: ${v.nodes
+              .slice(0, 3)
+              .map((n) => n.target + ' ' + n.failureSummary)
+              .join(' | ')}`,
+        ),
+      ).toEqual([]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      ).toBeLessThanOrEqual(0);
     });
   }
 }
@@ -27,7 +50,9 @@ for (const path of ['/lesson/u8-shorthand1', '/practice/stream', '/practice/radi
   test(`${path} fits a small phone without scrolling`, async ({ page }) => {
     await open(page, path, saveAfter(8));
     await expect(page.getByTestId('exercise')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),
+    ).toBeLessThanOrEqual(0);
   });
 }
 

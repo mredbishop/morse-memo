@@ -18,8 +18,15 @@ export function countToday() {
 }
 
 /** Full-screen practice layout. Three minutes on screen counts towards the streak. */
-export function ModeFrame({ title, status, heading = false, children }: {
-  title: string; status?: ReactNode; children: ReactNode;
+export function ModeFrame({
+  title,
+  status,
+  heading = false,
+  children,
+}: {
+  title: string;
+  status?: ReactNode;
+  children: ReactNode;
   /** Makes the title the page's main heading, for modes without one of their own. */
   heading?: boolean;
 }) {
@@ -35,11 +42,32 @@ export function ModeFrame({ title, status, heading = false, children }: {
     return () => clearInterval(timer);
   }, [title]);
   return (
-    <Box component="main" sx={{ minHeight: '100dvh', maxWidth: 640, mx: 'auto', px: 2, display: 'flex', flexDirection: 'column', pt: 'calc(8px + env(safe-area-inset-top))', pb: 'calc(12px + env(safe-area-inset-bottom))' }}>
+    <Box
+      component="main"
+      sx={{
+        minHeight: '100dvh',
+        maxWidth: 640,
+        mx: 'auto',
+        px: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        pt: 'calc(8px + env(safe-area-inset-top))',
+        pb: 'calc(12px + env(safe-area-inset-bottom))',
+      }}
+    >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-        <IconButton aria-label="Leave practice" onClick={() => navigate('/practice')} sx={{ ml: -1.5 }}><CloseRounded /></IconButton>
-        <Typography component={heading ? 'h1' : 'p'} sx={{ fontFamily: 'h1.fontFamily', fontWeight: 600, fontSize: 18, flex: 1 }}>{title}</Typography>
-        <Typography component="div" sx={{ fontWeight: 800, color: 'text.secondary' }}>{status}</Typography>
+        <IconButton aria-label="Leave practice" onClick={() => navigate('/practice')} sx={{ ml: -1.5 }}>
+          <CloseRounded />
+        </IconButton>
+        <Typography
+          component={heading ? 'h1' : 'p'}
+          sx={{ fontFamily: 'h1.fontFamily', fontWeight: 600, fontSize: 18, flex: 1 }}
+        >
+          {title}
+        </Typography>
+        <Typography component="div" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+          {status}
+        </Typography>
       </Box>
       {children}
     </Box>

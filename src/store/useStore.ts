@@ -53,8 +53,7 @@ export const useStore = create<State>()((set, get) => {
       set({ save, saving: frozen ? get().saving : persist(save) });
     },
 
-    setSettings: (patch) =>
-      get().update((save) => ({ ...save, settings: { ...save.settings, ...patch } })),
+    setSettings: (patch) => get().update((save) => ({ ...save, settings: { ...save.settings, ...patch } })),
 
     setInLesson: (inLesson) => set({ inLesson }),
 
@@ -71,8 +70,12 @@ export const useStore = create<State>()((set, get) => {
       if (storage && !write(storage, KEYS.beforeRestore, before)) return false;
       const saving = persist(save);
       set({
-        save, saving, loadStatus: storage ? 'ok' : 'blocked', damagedRaw: null,
-        changedElsewhere: false, canUndoRestore: storage !== null && !broken,
+        save,
+        saving,
+        loadStatus: storage ? 'ok' : 'blocked',
+        damagedRaw: null,
+        changedElsewhere: false,
+        canUndoRestore: storage !== null && !broken,
       });
       return true;
     },
@@ -101,7 +104,11 @@ export const useStore = create<State>()((set, get) => {
     reset: () => {
       const save = newSave(new Date());
       set({
-        save, saving: persist(save), loadStatus: storage ? 'ok' : 'blocked', damagedRaw: null, changedElsewhere: false,
+        save,
+        saving: persist(save),
+        loadStatus: storage ? 'ok' : 'blocked',
+        damagedRaw: null,
+        changedElsewhere: false,
       });
     },
   };

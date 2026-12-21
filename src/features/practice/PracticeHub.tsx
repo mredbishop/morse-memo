@@ -18,14 +18,37 @@ export function PracticeHub() {
           return (
             <Card key={id}>
               <CardActionArea
-                {...(ok ? { component: Link, to: `/practice/${id}`, nativeButton: false } : { disabled: true })}
-                sx={{ p: 2, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 2, minHeight: 92, textAlign: 'left' }}
+                {...(ok
+                  ? { component: Link, to: `/practice/${id}`, nativeButton: false }
+                  : { disabled: true })}
+                sx={{
+                  p: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'flex-start',
+                  gap: 2,
+                  minHeight: 92,
+                  textAlign: 'left',
+                }}
               >
-                <Box sx={{ width: 52, height: 52, borderRadius: '16px', display: 'grid', placeItems: 'center', flexShrink: 0, bgcolor: ok ? 'primary.main' : 'raised', color: ok ? 'primary.contrastText' : 'text.secondary' }}>
+                <Box
+                  sx={{
+                    width: 52,
+                    height: 52,
+                    borderRadius: '16px',
+                    display: 'grid',
+                    placeItems: 'center',
+                    flexShrink: 0,
+                    bgcolor: ok ? 'primary.main' : 'raised',
+                    color: ok ? 'primary.contrastText' : 'text.secondary',
+                  }}
+                >
                   {ok ? <Icon sx={{ fontSize: 30 }} /> : <LockRounded />}
                 </Box>
                 <Box>
-                  <Typography variant="h3" component="h2">{title}</Typography>
+                  <Typography variant="h3" component="h2">
+                    {title}
+                  </Typography>
                   <Typography sx={{ color: 'text.secondary' }}>{ok ? detail : `${needs} to open`}</Typography>
                 </Box>
               </CardActionArea>

@@ -15,7 +15,8 @@ import { MAX_BACKUP_BYTES, readBackup } from '../../store/backup';
 import type { SaveData } from '../../store/schema';
 import { useStore } from '../../store/useStore';
 
-const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Choose, drop or paste a backup, compare it, then restore. */
 export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
@@ -47,32 +48,69 @@ export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
     // A restored backup shouldn't send anyone back through the welcome screens.
     const save = { ...found.save, profile: { ...found.save.profile, onboarded: true } };
     if (restore(save)) onRestored();
-    else setError('There isn’t enough browser storage to restore safely. Your current progress is unchanged.');
+    else
+      setError('There isn’t enough browser storage to restore safely. Your current progress is unchanged.');
     setFound(null);
   };
 
   const rows = (s: SaveData, when: string) => [
-    ['Date', when], ['Unit reached', String(s.course.unlockedUnit)], ['Characters', String(Object.keys(s.characters).length)],
-    ['Total XP', s.xp.total.toLocaleString('en-GB')], ['Streak', String(visibleStreak(s.streak, localDay(new Date())))],
+    ['Date', when],
+    ['Unit reached', String(s.course.unlockedUnit)],
+    ['Characters', String(Object.keys(s.characters).length)],
+    ['Total XP', s.xp.total.toLocaleString('en-GB')],
+    ['Streak', String(visibleStreak(s.streak, localDay(new Date())))],
   ];
 
   return (
     <Box
-      onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-      onDrop={(e) => { e.preventDefault(); setOver(false); void open(e.dataTransfer.files[0]); }}
-      sx={(t) => ({ width: '100%', display: 'grid', gap: 1.5, borderRadius: '20px', ...(over && { outline: `3px dashed ${t.palette.primary.main}`, outlineOffset: 6 }) })}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        void open(e.dataTransfer.files[0]);
+      }}
+      sx={(t) => ({
+        width: '100%',
+        display: 'grid',
+        gap: 1.5,
+        borderRadius: '20px',
+        ...(over && { outline: `3px dashed ${t.palette.primary.main}`, outlineOffset: 6 }),
+      })}
     >
       <input
-        ref={input} type="file" accept=".json,application/json" hidden data-testid="backup-file"
-        onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ''; }}
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        data-testid="backup-file"
+        onChange={(e) => {
+          void open(e.target.files?.[0]);
+          e.target.value = '';
+        }}
       />
-      <Button variant="outlined" startIcon={<UploadFileRounded />} onClick={() => input.current?.click()}>Choose a backup file</Button>
+      <Button variant="outlined" startIcon={<UploadFileRounded />} onClick={() => input.current?.click()}>
+        Choose a backup file
+      </Button>
       {pasting ? (
         <>
-          <TextField label="Paste your backup text" multiline rows={4} value={text} onChange={(e) => setText(e.target.value)} />
-          <Button variant="outlined" disabled={!text.trim()} onClick={() => check(text)}>Check backup</Button>
+          <TextField
+            label="Paste your backup text"
+            multiline
+            rows={4}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <Button variant="outlined" disabled={!text.trim()} onClick={() => check(text)}>
+            Check backup
+          </Button>
         </>
-      ) : <Button onClick={() => setPasting(true)}>Paste backup text instead</Button>}
+      ) : (
+        <Button onClick={() => setPasting(true)}>Paste backup text instead</Button>
+      )}
       {error && <Alert severity="error">{error}</Alert>}
 
       <Dialog open={!!found} onClose={() => setFound(null)}>
@@ -80,11 +118,29 @@ export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
         <DialogContent>
           <Typography>The backup replaces what’s on this device. You can undo it in Settings.</Typography>
           {found && (
-            <Box component="table" sx={{ width: '100%', mt: 2, borderCollapse: 'collapse', '& th, & td': { py: 0.75, textAlign: 'left' } }}>
-              <thead><tr><td /><th>Now</th><th>Backup</th></tr></thead>
+            <Box
+              component="table"
+              sx={{
+                width: '100%',
+                mt: 2,
+                borderCollapse: 'collapse',
+                '& th, & td': { py: 0.75, textAlign: 'left' },
+              }}
+            >
+              <thead>
+                <tr>
+                  <td />
+                  <th>Now</th>
+                  <th>Backup</th>
+                </tr>
+              </thead>
               <tbody>
                 {rows(current, 'Today').map(([label, now], i) => (
-                  <tr key={label}><th scope="row">{label}</th><td>{now}</td><td>{rows(found.save, date(found.exportedAt))[i]?.[1]}</td></tr>
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{now}</td>
+                    <td>{rows(found.save, date(found.exportedAt))[i]?.[1]}</td>
+                  </tr>
                 ))}
               </tbody>
             </Box>
@@ -92,7 +148,9 @@ export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setFound(null)}>Cancel</Button>
-          <Button variant="contained" onClick={confirm}>Restore backup</Button>
+          <Button variant="contained" onClick={confirm}>
+            Restore backup
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>

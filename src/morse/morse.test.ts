@@ -8,7 +8,13 @@ describe('code table', () => {
     for (const c of ALL_CHARACTERS) expect(characterFor(patternOf(c))).toBe(c);
   });
   it('writes sound words', () => {
-    expect(['A', 'N', 'S', 'E', 'T'].map(soundWord)).toEqual(['di-dah', 'dah-dit', 'di-di-dit', 'dit', 'dah']);
+    expect(['A', 'N', 'S', 'E', 'T'].map(soundWord)).toEqual([
+      'di-dah',
+      'dah-dit',
+      'di-di-dit',
+      'dit',
+      'dah',
+    ]);
   });
   it('keeps procedural signs whole', () => {
     expect(tokenize('73 <sk>')).toEqual(['7', '3', ' ', '<SK>']);
@@ -18,12 +24,17 @@ describe('code table', () => {
 });
 
 describe('timing', () => {
-  it.each([[5, 1.6, 3.74], [8, 0.89, 2.08], [10, 0.65, 1.53], [15, 0.34, 0.79], [20, 0.18, 0.42]])(
-    'matches the reference gaps at %i WPM', (overallWpm, character, word) => {
-      const g = gaps({ characterWpm: 20, overallWpm });
-      expect(g.character).toBeCloseTo(character, 1);
-      expect(Math.abs(g.word - word)).toBeLessThan(0.006);
-    });
+  it.each([
+    [5, 1.6, 3.74],
+    [8, 0.89, 2.08],
+    [10, 0.65, 1.53],
+    [15, 0.34, 0.79],
+    [20, 0.18, 0.42],
+  ])('matches the reference gaps at %i WPM', (overallWpm, character, word) => {
+    const g = gaps({ characterWpm: 20, overallWpm });
+    expect(g.character).toBeCloseTo(character, 1);
+    expect(Math.abs(g.word - word)).toBeLessThan(0.006);
+  });
   it('sends PARIS plus its word gap in one twentieth of a minute at 20 WPM', () => {
     const speed = { characterWpm: 20, overallWpm: 20 };
     expect(timelineFor('PARIS', speed).duration + gaps(speed).word).toBeCloseTo(3);

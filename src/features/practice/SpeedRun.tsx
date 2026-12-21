@@ -30,8 +30,13 @@ export function SpeedRun() {
   const save = useRecorder(false);
 
   const ask = (previous: string) => {
-    target.current = pick(known.filter((c) => c !== previous), Math.random);
-    void playMorse(target.current).then((p) => { endsAt.current = p?.endsAt ?? 0; });
+    target.current = pick(
+      known.filter((c) => c !== previous),
+      Math.random,
+    );
+    void playMorse(target.current).then((p) => {
+      endsAt.current = p?.endsAt ?? 0;
+    });
   };
 
   useEffect(() => {
@@ -49,7 +54,9 @@ export function SpeedRun() {
     if (phase !== 'done') return;
     engine.stop();
     countToday();
-    useStore.getState().update((s) => ({ ...s, bests: { ...s.bests, speedRun: Math.max(s.bests.speedRun, score) } }));
+    useStore
+      .getState()
+      .update((s) => ({ ...s, bests: { ...s.bests, speedRun: Math.max(s.bests.speedRun, score) } }));
   }, [phase, score]);
   useEffect(() => () => engine.stop(), []);
 
@@ -65,25 +72,60 @@ export function SpeedRun() {
   };
 
   return (
-    <ModeFrame title="Speed run" status={phase === 'running' ? `${left} s` : `Best: ${Math.max(record, score)}`}>
+    <ModeFrame
+      title="Speed run"
+      status={phase === 'running' ? `${left} s` : `Best: ${Math.max(record, score)}`}
+    >
       {phase === 'running' ? (
         <Stage
-          title={`${score} correct`} lamp={<SignalLamp />}
-          onKey={(e) => { const c = keyToChar(e.key); if (c) answer(c); }}
+          title={`${score} correct`}
+          lamp={<SignalLamp />}
+          onKey={(e) => {
+            const c = keyToChar(e.key);
+            if (c) answer(c);
+          }}
           controls={<AnswerPad known={known} onKey={answer} />}
         >
-          <Typography role="status" sx={{ minHeight: 28, fontWeight: 800, color: last?.ok ? 'success.main' : 'error.main' }}>
+          <Typography
+            role="status"
+            sx={{ minHeight: 28, fontWeight: 800, color: last?.ok ? 'success.main' : 'error.main' }}
+          >
             {last && (last.ok ? `${labelOf(last.char)} is right` : `That was ${labelOf(last.char)}`)}
           </Typography>
         </Stage>
       ) : (
-        <Box sx={{ flex: 1, display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 2.5, textAlign: 'center' }}>
+        <Box
+          sx={{
+            flex: 1,
+            display: 'grid',
+            placeContent: 'center',
+            justifyItems: 'center',
+            gap: 2.5,
+            textAlign: 'center',
+          }}
+        >
           <Dit mood={phase === 'done' ? (score > record ? 'party' : 'happy') : 'idle'} size={104} />
-          <Typography variant="h1">{phase === 'done' ? `${score} in 60 seconds` : 'Ready to race?'}</Typography>
-          <Typography>
-            {phase === 'done' ? (score > record ? 'A new personal best!' : `Your best is ${record}. Go again?`) : 'Type each sound as fast as you can. The next one plays straight away.'}
+          <Typography variant="h1">
+            {phase === 'done' ? `${score} in 60 seconds` : 'Ready to race?'}
           </Typography>
-          <Button variant="contained" size="large" onClick={() => { setScore(0); setLast(null); setLeft(LENGTH); setPhase('running'); ask(''); }}>
+          <Typography>
+            {phase === 'done'
+              ? score > record
+                ? 'A new personal best!'
+                : `Your best is ${record}. Go again?`
+              : 'Type each sound as fast as you can. The next one plays straight away.'}
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            onClick={() => {
+              setScore(0);
+              setLast(null);
+              setLeft(LENGTH);
+              setPhase('running');
+              ask('');
+            }}
+          >
             {phase === 'done' ? 'Go again' : 'Start'}
           </Button>
         </Box>

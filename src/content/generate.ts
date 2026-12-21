@@ -4,8 +4,7 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 const PLACES = ['CARDIFF', 'OBAN', 'WHITBY', 'DOVER', 'CROMER', 'FALMOUTH', 'BRIXHAM', 'TENBY'];
 const NAMES = ['MAY', 'ALF', 'ROSE', 'TOM', 'IVY', 'KIT', 'NELL', 'SAM'];
 
-const uses = (text: string, known: string[]) =>
-  [...text].every((c) => c === ' ' || known.includes(c));
+const uses = (text: string, known: string[]) => [...text].every((c) => c === ' ' || known.includes(c));
 
 /** A time, date (day first) or price using only known digits. */
 export function numberPhrase(known: string[], random: Random): string {

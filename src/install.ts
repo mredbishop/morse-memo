@@ -23,10 +23,14 @@ export const isInstalled = () =>
   (navigator as { standalone?: boolean }).standalone === true;
 
 export const isAppleMobile = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function useInstall() {
-  const event = useSyncExternalStore((l) => (listeners.add(l), () => void listeners.delete(l)), () => pending);
+  const event = useSyncExternalStore(
+    (l) => (listeners.add(l), () => void listeners.delete(l)),
+    () => pending,
+  );
   return {
     canPrompt: event !== null,
     install: async () => {

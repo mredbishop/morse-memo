@@ -14,8 +14,19 @@ import { useStore } from '../../store/useStore';
 import { MONO } from '../../theme/theme';
 import type { SendExtra } from './exercises';
 
-const CHEERS = ['Loud and clear!', 'Shipshape!', 'Bang on!', 'You heard it!', 'Aye, spot on!', 'Bright as a beam!'];
-const FOGGY = ['Foggy one. Listen again.', 'Choppy waters. It’ll come back.', 'Nearly. Let it ring once more.'];
+const CHEERS = [
+  'Loud and clear!',
+  'Shipshape!',
+  'Bang on!',
+  'You heard it!',
+  'Aye, spot on!',
+  'Bright as a beam!',
+];
+const FOGGY = [
+  'Foggy one. Listen again.',
+  'Choppy waters. It’ll come back.',
+  'Nearly. Let it ring once more.',
+];
 
 /** Bars showing the learner's timing against the ideal. */
 function TimingBars({ char, presses }: { char: string; presses: number[] }) {
@@ -24,9 +35,16 @@ function TimingBars({ char, presses }: { char: string; presses: number[] }) {
   const total = Math.max(...[ideal, presses].map((r) => r.reduce((a, b) => a + b, 0)), 1);
   const row = (label: string, values: number[], colour: string) => (
     <Box sx={{ display: 'grid', gridTemplateColumns: '56px 1fr', alignItems: 'center' }}>
-      <Typography variant="caption" sx={{ fontWeight: 700 }}>{label}</Typography>
+      <Typography variant="caption" sx={{ fontWeight: 700 }}>
+        {label}
+      </Typography>
       <Box sx={{ display: 'flex', gap: '6px' }}>
-        {values.map((v, i) => <Box key={i} sx={{ height: 12, borderRadius: 1, bgcolor: colour, width: `${(v / total) * 85}%`, minWidth: 6 }} />)}
+        {values.map((v, i) => (
+          <Box
+            key={i}
+            sx={{ height: 12, borderRadius: 1, bgcolor: colour, width: `${(v / total) * 85}%`, minWidth: 6 }}
+          />
+        ))}
       </Box>
     </Box>
   );
@@ -38,8 +56,16 @@ function TimingBars({ char, presses }: { char: string; presses: number[] }) {
   );
 }
 
-export function Feedback({ outcome, extra, seed, onContinue }: {
-  outcome: Outcome; extra: SendExtra | null; seed: number; onContinue: () => void;
+export function Feedback({
+  outcome,
+  extra,
+  seed,
+  onContinue,
+}: {
+  outcome: Outcome;
+  extra: SendExtra | null;
+  seed: number;
+  onContinue: () => void;
 }) {
   const { exercise, ok, given } = outcome;
   const { play } = useMorse();
@@ -75,41 +101,74 @@ export function Feedback({ outcome, extra, seed, onContinue }: {
     <Box
       data-testid="feedback"
       sx={(t) => ({
-        position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, bgcolor: 'background.paper',
-        borderTop: `4px solid ${ok ? t.palette.success.main : t.palette.error.main}`, borderRadius: '24px 24px 0 0',
-        boxShadow: '0 -8px 30px #0005', p: 2.5,
-        animation: 'slide-up 260ms cubic-bezier(.2,1.3,.4,1)', '@keyframes slide-up': { from: { transform: 'translateY(80px)', opacity: 0 } }, pb: 'calc(16px + env(safe-area-inset-bottom))',
+        position: 'fixed',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 20,
+        bgcolor: 'background.paper',
+        borderTop: `4px solid ${ok ? t.palette.success.main : t.palette.error.main}`,
+        borderRadius: '24px 24px 0 0',
+        boxShadow: '0 -8px 30px #0005',
+        p: 2.5,
+        animation: 'slide-up 260ms cubic-bezier(.2,1.3,.4,1)',
+        '@keyframes slide-up': { from: { transform: 'translateY(80px)', opacity: 0 } },
+        pb: 'calc(16px + env(safe-area-inset-bottom))',
       })}
     >
       <Box sx={{ maxWidth: 600, mx: 'auto', display: 'grid', gap: 1.5 }}>
         <Box role="status" sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
           <Icon sx={{ fontSize: 36, color: ok ? 'success.main' : 'error.main' }} />
           <Box>
-            <Typography variant="h3" component="p" sx={{ color: ok ? 'success.main' : 'error.main' }}>{ok ? 'Correct' : 'Not quite'}</Typography>
+            <Typography variant="h3" component="p" sx={{ color: ok ? 'success.main' : 'error.main' }}>
+              {ok ? 'Correct' : 'Not quite'}
+            </Typography>
             <Typography>{message}</Typography>
           </Box>
         </Box>
         {isCopy ? (
-          <Box sx={{ fontFamily: MONO, fontSize: 24, fontWeight: 700, letterSpacing: 2, overflowWrap: 'anywhere' }}>
+          <Box
+            sx={{
+              fontFamily: MONO,
+              fontSize: 24,
+              fontWeight: 700,
+              letterSpacing: 2,
+              overflowWrap: 'anywhere',
+            }}
+          >
             <Decoded text={exercise.text} given={given} />
             {exercise.hint && <Typography sx={{ letterSpacing: 0 }}>Means “{exercise.hint}”</Typography>}
           </Box>
         ) : (
           <Box sx={{ display: 'flex', gap: 3, alignItems: 'baseline', flexWrap: 'wrap' }}>
             <Typography component="p" sx={{ fontSize: 22, fontWeight: 800 }}>
-              {labelOf(target)}{nameOf(target) !== labelOf(target) && `, ${nameOf(target)},`} is “{soundWord(target)}”
+              {labelOf(target)}
+              {nameOf(target) !== labelOf(target) && `, ${nameOf(target)},`} is “{soundWord(target)}”
             </Typography>
             {heardAs && (
               <Typography sx={{ color: 'text.secondary' }}>
-                {exercise.kind === 'send' ? 'That sounded like' : 'You chose'} {labelOf(heardAs)}, “{soundWord(heardAs)}”
+                {exercise.kind === 'send' ? 'That sounded like' : 'You chose'} {labelOf(heardAs)}, “
+                {soundWord(heardAs)}”
               </Typography>
             )}
           </Box>
         )}
         {extra && 'char' in exercise && <TimingBars char={exercise.char} presses={extra.presses} />}
         <Box sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 1.5 }}>
-          <Button variant="outlined" aria-label="Hear it again" onClick={() => void play(target)}><VolumeUpRounded /></Button>
-          <Button ref={button} onKeyDown={(e) => { if (e.repeat) e.preventDefault(); }} variant="contained" color={ok ? 'success' : 'primary'} onClick={onContinue}>Continue</Button>
+          <Button variant="outlined" aria-label="Hear it again" onClick={() => void play(target)}>
+            <VolumeUpRounded />
+          </Button>
+          <Button
+            ref={button}
+            onKeyDown={(e) => {
+              if (e.repeat) e.preventDefault();
+            }}
+            variant="contained"
+            color={ok ? 'success' : 'primary'}
+            onClick={onContinue}
+          >
+            Continue
+          </Button>
         </Box>
       </Box>
     </Box>
@@ -120,7 +179,10 @@ export function Feedback({ outcome, extra, seed, onContinue }: {
 export function Decoded({ text, given }: { text: string; given: string[] }) {
   const tokens = tokenize(text);
   const wanted = tokens.filter((t) => t !== ' ');
-  const aligned = align(wanted, given.filter((t) => t !== ' '));
+  const aligned = align(
+    wanted,
+    given.filter((t) => t !== ' '),
+  );
   let i = 0;
   return (
     <>
@@ -129,7 +191,20 @@ export function Decoded({ text, given }: { text: string; given: string[] }) {
         const right = aligned[i]?.given === t;
         i++;
         return (
-          <Box key={k} component="span" sx={right ? {} : { color: 'error.main', textDecoration: 'underline', textDecorationThickness: 3, textUnderlineOffset: 5 }}>
+          <Box
+            key={k}
+            component="span"
+            sx={
+              right
+                ? {}
+                : {
+                    color: 'error.main',
+                    textDecoration: 'underline',
+                    textDecorationThickness: 3,
+                    textUnderlineOffset: 5,
+                  }
+            }
+          >
             {labelOf(t)}
           </Box>
         );

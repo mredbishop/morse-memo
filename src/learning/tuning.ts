@@ -32,8 +32,14 @@ export const TUNING = {
   staticFromUnit: 4,
 
   send: {
-    startDotMs: 120, minDotMs: 50, maxDotMs: 300,
-    dashThreshold: 2, idealDash: 3, goodDash: [2, 4.5] as const, characterGap: 3, adapt: 0.25,
+    startDotMs: 120,
+    minDotMs: 50,
+    maxDotMs: 300,
+    dashThreshold: 2,
+    idealDash: 3,
+    goodDash: [2, 4.5] as const,
+    characterGap: 3,
+    adapt: 0.25,
   },
 
   xp: { due: 3, fresh: 2, solid: 1, wordMax: 10, bonus: 1, checkpoint: 25, fullRepeats: 2 },

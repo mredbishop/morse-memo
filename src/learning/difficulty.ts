@@ -10,7 +10,10 @@ export function adapt(d: Difficulty, accuracy: number, unlockedUnit: number): Di
   const mean = recent.reduce((a, b) => a + b, 0) / recent.length;
   const base = { ...d, recent: [] };
   const speeds = TUNING.overallSpeeds;
-  const at = Math.max(0, speeds.findLastIndex((s) => s <= d.overallWpm));
+  const at = Math.max(
+    0,
+    speeds.findLastIndex((s) => s <= d.overallWpm),
+  );
   if (mean > TUNING.adaptUp) {
     const fastest = at === speeds.length - 1;
     const noiseAllowed = unlockedUnit >= TUNING.staticFromUnit && d.staticLevel < 3;

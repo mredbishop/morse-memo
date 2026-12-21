@@ -14,8 +14,7 @@ import type { Exercise, LessonPlan } from './types';
 
 const SECONDS = { introduce: 14, recognise: 5, recall: 5, send: 7 } as const;
 
-const secondsFor = (e: Exercise) =>
-  e.kind === 'copy' ? 5 + tokenize(e.text).length * 2.6 : SECONDS[e.kind];
+const secondsFor = (e: Exercise) => (e.kind === 'copy' ? 5 + tokenize(e.text).length * 2.6 : SECONDS[e.kind]);
 
 /** Drops the last trimmable prompts until the lesson fits its time budget. */
 function fit(exercises: Exercise[]): Exercise[] {
@@ -31,7 +30,9 @@ function fit(exercises: Exercise[]): Exercise[] {
 }
 
 export const sameExercise = (a: Exercise | undefined, b: Exercise | undefined) =>
-  !!a && !!b && a.kind === b.kind &&
+  !!a &&
+  !!b &&
+  a.kind === b.kind &&
   ('char' in a && 'char' in b ? a.char === b.char : 'text' in a && 'text' in b && a.text === b.text);
 
 /** Swaps items so the same prompt never comes up twice in a row. */
@@ -57,11 +58,21 @@ export function spread(exercises: Exercise[]): Exercise[] {
 }
 
 export function choicesFor(
-  char: string, known: string[], size: number, random: Random, prefer: string[] = [],
+  char: string,
+  known: string[],
+  size: number,
+  random: Random,
+  prefer: string[] = [],
 ): string[] {
   const others = known.filter((c) => c !== char);
-  const wanted = shuffle(prefer.filter((c) => others.includes(c)), random);
-  const rest = shuffle(others.filter((c) => !wanted.includes(c)), random);
+  const wanted = shuffle(
+    prefer.filter((c) => others.includes(c)),
+    random,
+  );
+  const rest = shuffle(
+    others.filter((c) => !wanted.includes(c)),
+    random,
+  );
   return shuffle([char, ...[...wanted, ...rest].slice(0, size - 1)], random);
 }
 
@@ -74,7 +85,11 @@ function rounds<T>(items: T[], n: number, random: Random): T[] {
 
 /** n texts to decode, preferring those with the characters being learned. */
 export function copyTexts(
-  known: string[], focus: string[], unit: number, n: number, random: Random,
+  known: string[],
+  focus: string[],
+  unit: number,
+  n: number,
+  random: Random,
 ): string[] {
   if (focus.some((c) => /\d/.test(c))) {
     const out = new Set<string>();
@@ -142,20 +157,31 @@ function warmUp(save: SaveData, unit: number, n: number, random: Random): Exerci
 function wordLesson(def: LessonDefinition, save: SaveData, random: Random): Exercise[] {
   const known = charactersUpTo(def.unit);
   const focus = charactersIn(unitById(def.unit) as (typeof UNITS)[0]);
-  const sends = rounds(focus.filter((c) => c.length === 1), 3, random).map(
-    (char): Exercise => ({ kind: 'send', char }),
-  );
+  const sends = rounds(
+    focus.filter((c) => c.length === 1),
+    3,
+    random,
+  ).map((char): Exercise => ({ kind: 'send', char }));
   if (def.shorthand) {
     const twice = [...def.shorthand, ...shuffle(def.shorthand, random)];
     return [...warmUp(save, def.unit, 4, random), ...copies(twice), ...sends];
   }
   const texts = copyTexts(known, focus, def.unit, 10, random);
-  return [...warmUp(save, def.unit, 4, random), ...copies(texts.slice(0, 5)), ...sends, ...copies(texts.slice(5))];
+  return [
+    ...warmUp(save, def.unit, 4, random),
+    ...copies(texts.slice(0, 5)),
+    ...sends,
+    ...copies(texts.slice(5)),
+  ];
 }
 
 /** Typed prompts covering `must` evenly, topped up from `known`. */
 function exam(must: string[], known: string[], n: number, random: Random): Exercise[] {
-  const chars = [...shuffle(must, random), ...rounds(must, Math.floor(n / 2), random), ...rounds(known, n, random)];
+  const chars = [
+    ...shuffle(must, random),
+    ...rounds(must, Math.floor(n / 2), random),
+    ...rounds(known, n, random),
+  ];
   return shuffle(chars.slice(0, Math.max(n, must.length)), random).map((char) => ({ kind: 'recall', char }));
 }
 
@@ -178,8 +204,12 @@ export function buildLesson(def: LessonDefinition, save: SaveData, random: Rando
     ];
   }
   return {
-    id: def.id, type: def.type, title, unit: def.unit,
-    newCharacters: def.newCharacters, exercises: spread(fit(exercises)),
+    id: def.id,
+    type: def.type,
+    title,
+    unit: def.unit,
+    newCharacters: def.newCharacters,
+    exercises: spread(fit(exercises)),
   };
 }
 
@@ -188,19 +218,32 @@ export function buildTuneUp(unit: number, save: SaveData, random: Random): Lesso
   const weak = weakest(save, known, TUNING.tuneUpCharacters);
   const exercises: Exercise[] = [
     ...rounds(weak, 6, random).map((char): Exercise => ({
-      kind: 'recognise', char, choices: choicesFor(char, known, 4, random, partnersOf(save, char, known)),
+      kind: 'recognise',
+      char,
+      choices: choicesFor(char, known, 4, random, partnersOf(save, char, known)),
     })),
     ...rounds(weak, 8, random).map((char): Exercise => ({ kind: 'recall', char })),
     ...rounds(weak, 3, random).map((char): Exercise => ({ kind: 'send', char })),
   ];
-  return { id: `u${unit}-tuneup`, type: 'tuneup', title: 'Tune-up', unit, newCharacters: [], exercises: spread(exercises) };
+  return {
+    id: `u${unit}-tuneup`,
+    type: 'tuneup',
+    title: 'Tune-up',
+    unit,
+    newCharacters: [],
+    exercises: spread(exercises),
+  };
 }
 
 /** Passing opens `unit`. It covers every character taught in it and before it. */
 export function buildTestOut(unit: number, random: Random): LessonPlan {
   const known = charactersUpTo(unit);
   return {
-    id: `testout-${unit}`, type: 'testout', title: 'Test out', unit, newCharacters: known,
+    id: `testout-${unit}`,
+    type: 'testout',
+    title: 'Test out',
+    unit,
+    newCharacters: known,
     exercises: spread(exam(known, known, TUNING.testOutPrompts, random)),
   };
 }
@@ -209,9 +252,19 @@ export function buildReview(save: SaveData, today: string, random: Random): Less
   const known = knownCharacters(save);
   const due = dueCharacters(save, today).slice(0, TUNING.reviewSession);
   const unit = save.course.unlockedUnit;
-  const words = copyTexts(known, due.filter((c) => !/\d/.test(c)), unit, 4, random);
+  const words = copyTexts(
+    known,
+    due.filter((c) => !/\d/.test(c)),
+    unit,
+    4,
+    random,
+  );
   return {
-    id: 'review', type: 'review', title: 'Daily review', unit, newCharacters: [],
+    id: 'review',
+    type: 'review',
+    title: 'Daily review',
+    unit,
+    newCharacters: [],
     exercises: spread([
       ...due.map((char): Exercise => ({ kind: 'recall', char })),
       ...(known.length > 1 ? copies(words) : []),
@@ -227,7 +280,16 @@ export function buildMixUps(save: SaveData, random: Random): LessonPlan {
     pairs = [[a, b]];
   }
   const exercises = rounds(pairs, 20, random).map((pair): Exercise => ({
-    kind: 'recognise', char: pick(pair, random), choices: [...pair],
+    kind: 'recognise',
+    char: pick(pair, random),
+    choices: [...pair],
   }));
-  return { id: 'mixups', type: 'mixups', title: 'Mix-ups', unit: save.course.unlockedUnit, newCharacters: [], exercises };
+  return {
+    id: 'mixups',
+    type: 'mixups',
+    title: 'Mix-ups',
+    unit: save.course.unlockedUnit,
+    newCharacters: [],
+    exercises,
+  };
 }

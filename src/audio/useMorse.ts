@@ -16,7 +16,8 @@ export function playOptions(extra: Partial<PlayOptions> = {}): PlayOptions {
   };
 }
 
-export const playMorse = (text: string, extra?: Partial<PlayOptions>) => engine.play(text, playOptions(extra));
+export const playMorse = (text: string, extra?: Partial<PlayOptions>) =>
+  engine.play(text, playOptions(extra));
 
 /** One-off sounds outside a question, stopped when the component goes away. */
 export function useMorse() {

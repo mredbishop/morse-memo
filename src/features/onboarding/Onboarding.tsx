@@ -24,7 +24,9 @@ export function Onboarding() {
   const update = useStore((s) => s.update);
   const setSettings = useStore((s) => s.setSettings);
 
-  useEffect(() => { document.title = 'Welcome · Morse Memo'; }, []);
+  useEffect(() => {
+    document.title = 'Welcome · Morse Memo';
+  }, []);
 
   const start = (to: string) => {
     update((s) => ({ ...s, profile: { name: name.trim(), dailyGoalXp: goal, onboarded: true } }));
@@ -32,14 +34,40 @@ export function Onboarding() {
   };
 
   return (
-    <Box component="main" sx={{ minHeight: '100dvh', maxWidth: 480, mx: 'auto', px: 2.5, pt: 'calc(32px + env(safe-area-inset-top))', pb: 'calc(20px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2.5, textAlign: 'center' }}>
+    <Box
+      component="main"
+      sx={{
+        minHeight: '100dvh',
+        maxWidth: 480,
+        mx: 'auto',
+        px: 2.5,
+        pt: 'calc(32px + env(safe-area-inset-top))',
+        pb: 'calc(20px + env(safe-area-inset-bottom))',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 3,
+      }}
+    >
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 2.5,
+          textAlign: 'center',
+        }}
+      >
         {step === 'hello' && (
           <>
             <Dit mood="happy" size={128} />
-            <Typography variant="h1" sx={{ fontSize: '2.4rem' }}>Morse Memo</Typography>
+            <Typography variant="h1" sx={{ fontSize: '2.4rem' }}>
+              Morse Memo
+            </Typography>
             <Typography sx={{ fontSize: 18 }}>
-              I’m Dit, keeper of a very dark harbour. Learn to signal by ear, a few minutes a day, and we’ll light it up together.
+              I’m Dit, keeper of a very dark harbour. Learn to signal by ear, a few minutes a day, and we’ll
+              light it up together.
             </Typography>
           </>
         )}
@@ -48,8 +76,15 @@ export function Onboarding() {
             <Dit mood="listening" size={104} />
             <Typography variant="h1">Can you hear me?</Typography>
             <Typography>Morse is a sound, not a chart, so turn your volume up.</Typography>
-            <Button variant="outlined" size="large" startIcon={<VolumeUpRounded />} disabled={playing}
-              onClick={async () => { if (await play('E T', { overallWpm: 10, silent: false })) setHeard(true); }}>
+            <Button
+              variant="outlined"
+              size="large"
+              startIcon={<VolumeUpRounded />}
+              disabled={playing}
+              onClick={async () => {
+                if (await play('E T', { overallWpm: 10, silent: false })) setHeard(true);
+              }}
+            >
               Play a test sound
             </Button>
             <Typography sx={{ color: 'text.secondary' }}>
@@ -61,12 +96,33 @@ export function Onboarding() {
           <>
             <Dit size={88} />
             <Typography variant="h1">Pick a daily goal</Typography>
-            <ToggleButtonGroup exclusive fullWidth value={goal} onChange={(_, v: Goal | null) => v && setGoal(v)} aria-label="Daily goal">
-              {([[20, 'Gentle'], [40, 'Steady'], [60, 'Full sail']] as const).map(([v, label]) => (
-                <ToggleButton key={v} value={v} sx={{ display: 'grid', py: 1.5 }}><b>{label}</b><span>{v} XP</span></ToggleButton>
+            <ToggleButtonGroup
+              exclusive
+              fullWidth
+              value={goal}
+              onChange={(_, v: Goal | null) => v && setGoal(v)}
+              aria-label="Daily goal"
+            >
+              {(
+                [
+                  [20, 'Gentle'],
+                  [40, 'Steady'],
+                  [60, 'Full sail'],
+                ] as const
+              ).map(([v, label]) => (
+                <ToggleButton key={v} value={v} sx={{ display: 'grid', py: 1.5 }}>
+                  <b>{label}</b>
+                  <span>{v} XP</span>
+                </ToggleButton>
               ))}
             </ToggleButtonGroup>
-            <TextField label="Your name (optional)" fullWidth value={name} onChange={(e) => setName(e.target.value)} slotProps={{ htmlInput: { maxLength: 40, autoComplete: 'given-name' } }} />
+            <TextField
+              label="Your name (optional)"
+              fullWidth
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 40, autoComplete: 'given-name' } }}
+            />
           </>
         )}
         {step === 'restore' && (
@@ -80,20 +136,35 @@ export function Onboarding() {
       <Box sx={{ display: 'grid', gap: 1.5 }}>
         {step === 'hello' && (
           <>
-            <Button variant="contained" size="large" onClick={() => setStep('sound')}>Let’s go</Button>
+            <Button variant="contained" size="large" onClick={() => setStep('sound')}>
+              Let’s go
+            </Button>
             <Button onClick={() => setStep('restore')}>I have a backup</Button>
           </>
         )}
         {step === 'sound' && (
           <>
-            <Button variant="contained" size="large" onClick={() => setStep('goal')}>{heard ? 'I heard it' : 'Continue'}</Button>
-            <Button onClick={() => { setSettings({ signalMode: 'sound+flash' }); setStep('goal'); }}>I’d rather see a flashing lamp too</Button>
-            <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'center' }}>The lamp flashes quickly. Avoid it if you’re sensitive to flashing light.</Typography>
+            <Button variant="contained" size="large" onClick={() => setStep('goal')}>
+              {heard ? 'I heard it' : 'Continue'}
+            </Button>
+            <Button
+              onClick={() => {
+                setSettings({ signalMode: 'sound+flash' });
+                setStep('goal');
+              }}
+            >
+              I’d rather see a flashing lamp too
+            </Button>
+            <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'center' }}>
+              The lamp flashes quickly. Avoid it if you’re sensitive to flashing light.
+            </Typography>
           </>
         )}
         {step === 'goal' && (
           <>
-            <Button variant="contained" size="large" onClick={() => start('/lesson/u1-pair1')}>Learn my first letters</Button>
+            <Button variant="contained" size="large" onClick={() => start('/lesson/u1-pair1')}>
+              Learn my first letters
+            </Button>
             <Button onClick={() => start('/')}>I know some Morse already</Button>
           </>
         )}

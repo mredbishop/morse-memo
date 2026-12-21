@@ -12,5 +12,4 @@ const toUtc = (day: string) => {
 export const addDays = (day: string, n: number) =>
   new Date(toUtc(day) + n * 86_400_000).toISOString().slice(0, 10);
 
-export const daysBetween = (from: string, to: string) =>
-  Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
+export const daysBetween = (from: string, to: string) => Math.round((toUtc(to) - toUtc(from)) / 86_400_000);

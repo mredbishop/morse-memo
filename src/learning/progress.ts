@@ -14,8 +14,9 @@ function push(r: RecentResults, a: CharacterAnswer): RecentResults {
   return {
     total: r.total + 1,
     correct: r.correct + (a.ok ? 1 : 0),
-    recent: [...r.recent, { ok: a.ok, ms: a.ms, kind: a.kind, ...(a.replayed ? { slow: true } : {}) }]
-      .slice(-TUNING.historyLength),
+    recent: [...r.recent, { ok: a.ok, ms: a.ms, kind: a.kind, ...(a.replayed ? { slow: true } : {}) }].slice(
+      -TUNING.historyLength,
+    ),
   };
 }
 
@@ -56,7 +57,9 @@ export interface RecordOptions {
 
 /** Applies one exercise's results to the save. */
 export function recordOutcome(
-  save: SaveData, outcome: Outcome, { now, answered, onlyDueXp, adaptive }: RecordOptions,
+  save: SaveData,
+  outcome: Outcome,
+  { now, answered, onlyDueXp, adaptive }: RecordOptions,
 ): { save: SaveData; xp: number } {
   const today = localDay(now);
   let next = save;
@@ -128,7 +131,11 @@ export interface Completion {
 const last = UNITS.length;
 
 export function completeLesson(
-  save: SaveData, plan: LessonPlan, accuracy: number, passed: boolean, now: Date,
+  save: SaveData,
+  plan: LessonPlan,
+  accuracy: number,
+  passed: boolean,
+  now: Date,
 ): Completion {
   const active = markActive(save, now);
   let next = active.save;
@@ -166,7 +173,11 @@ export function completeLesson(
   const opened = unlockedUnit > next.course.unlockedUnit ? unlockedUnit : null;
   next = { ...next, course: { unlockedUnit, passed: units, lessons } };
   return {
-    save: addXp(next, bonusXp, now), freezesUsed: active.freezesUsed, bonusXp, unlockedUnit: opened, passedUnit,
+    save: addXp(next, bonusXp, now),
+    freezesUsed: active.freezesUsed,
+    bonusXp,
+    unlockedUnit: opened,
+    passedUnit,
   };
 }
 

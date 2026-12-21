@@ -23,14 +23,32 @@ const INK = '#0B1B2B';
 
 const colours = {
   night: {
-    background: '#0B1B2B', surface: '#13293D', raised: '#1B3850', edge: '#081521',
-    text: '#F4F1E8', muted: '#9DB4C6', accentText: '#FFC145', success: '#4FE0B5',
-    error: '#FF7A6B', milestone: '#B69CFF', divider: '#2A4A64', glow: '#FFC14566',
+    background: '#0B1B2B',
+    surface: '#13293D',
+    raised: '#1B3850',
+    edge: '#081521',
+    text: '#F4F1E8',
+    muted: '#9DB4C6',
+    accentText: '#FFC145',
+    success: '#4FE0B5',
+    error: '#FF7A6B',
+    milestone: '#B69CFF',
+    divider: '#2A4A64',
+    glow: '#FFC14566',
   },
   day: {
-    background: '#FFF6E5', surface: '#FFFFFF', raised: '#FFFFFF', edge: '#E3D2B0',
-    text: '#12304A', muted: '#4F6679', accentText: '#8A5200', success: '#0B7261',
-    error: '#B8321F', milestone: '#5B3FB8', divider: '#E3D2B0', glow: '#FFC145AA',
+    background: '#FFF6E5',
+    surface: '#FFFFFF',
+    raised: '#FFFFFF',
+    edge: '#E3D2B0',
+    text: '#12304A',
+    muted: '#4F6679',
+    accentText: '#8A5200',
+    success: '#0B7261',
+    error: '#B8321F',
+    milestone: '#5B3FB8',
+    divider: '#E3D2B0',
+    glow: '#FFC145AA',
   },
 };
 
@@ -47,7 +65,10 @@ function makeTheme(mode: 'night' | 'day', reduceMotion: boolean): Theme {
       success: { main: c.success, contrastText: night ? INK : '#FFFFFF' },
       error: { main: c.error, contrastText: night ? INK : '#FFFFFF' },
       divider: c.divider,
-      accentText: c.accentText, edge: c.edge, raised: c.raised, glow: c.glow,
+      accentText: c.accentText,
+      edge: c.edge,
+      raised: c.raised,
+      glow: c.glow,
     },
     shape: { borderRadius: 20 },
     typography: {
@@ -62,10 +83,17 @@ function makeTheme(mode: 'night' | 'day', reduceMotion: boolean): Theme {
       MuiCssBaseline: {
         styleOverrides: {
           html: { background: c.background },
-          body: { background: 'transparent', minHeight: '100dvh', overflowX: 'hidden', WebkitTapHighlightColor: 'transparent' },
+          body: {
+            background: 'transparent',
+            minHeight: '100dvh',
+            overflowX: 'hidden',
+            WebkitTapHighlightColor: 'transparent',
+          },
           ':focus-visible': { outline: `3px solid ${c.accentText}`, outlineOffset: 3 },
           ...(reduceMotion
-            ? { '*, *::before, *::after': { animation: 'none !important', scrollBehavior: 'auto !important' } }
+            ? {
+                '*, *::before, *::after': { animation: 'none !important', scrollBehavior: 'auto !important' },
+              }
             : {}),
         },
       },
@@ -88,7 +116,12 @@ function makeTheme(mode: 'night' | 'day', reduceMotion: boolean): Theme {
               '&.Mui-disabled': { boxShadow: `0 5px 0 ${c.edge}`, color: c.muted, background: c.raised },
             };
           },
-          outlined: { color: c.accentText, borderColor: c.divider, borderWidth: 2, '&:hover': { borderWidth: 2 } },
+          outlined: {
+            color: c.accentText,
+            borderColor: c.divider,
+            borderWidth: 2,
+            '&:hover': { borderWidth: 2 },
+          },
           text: { color: c.accentText },
         },
       },
@@ -101,7 +134,9 @@ function makeTheme(mode: 'night' | 'day', reduceMotion: boolean): Theme {
       MuiToggleButton: {
         styleOverrides: {
           root: {
-            minHeight: 48, borderWidth: 2, color: c.text,
+            minHeight: 48,
+            borderWidth: 2,
+            color: c.text,
             '&.Mui-selected, &.Mui-selected:hover': { background: '#FFC145', color: INK },
           },
         },

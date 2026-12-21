@@ -44,7 +44,13 @@ function play(save: SaveData, plan: LessonPlan, skill: number, ms: number, rando
       const want = tokenize(e.text);
       outcome = gradeCopy(e, want, good ? want : want.slice(1));
     } else if (e.kind === 'send') {
-      outcome = { exercise: e, ok: good, accuracy: good ? 1 : 0, given: [], answers: [{ char: e.char, kind: 'sent', ok: good, ms: null, heardAs: null }] };
+      outcome = {
+        exercise: e,
+        ok: good,
+        accuracy: good ? 1 : 0,
+        given: [],
+        answers: [{ char: e.char, kind: 'sent', ok: good, ms: null, heardAs: null }],
+      };
     } else outcome = gradeSingle(e, good ? e.char : e.char === 'E' ? 'T' : 'E', ms, false);
     if (outcome) {
       save = recordOutcome(save, outcome, { now: at, answered, adaptive: true }).save;
@@ -106,7 +112,10 @@ describe('whole course', () => {
         plan.exercises.forEach((e, i) => {
           if (e.kind === 'introduce') known.add(e.char);
           const used = e.kind === 'copy' ? tokenize(e.text) : [e.char];
-          expect(used.filter((c) => c !== ' ' && !known.has(c)), `${def.id} ${JSON.stringify(e)}`).toEqual([]);
+          expect(
+            used.filter((c) => c !== ' ' && !known.has(c)),
+            `${def.id} ${JSON.stringify(e)}`,
+          ).toEqual([]);
           if (e.kind === 'recognise') {
             expect(e.choices).toContain(e.char);
             expect(new Set(e.choices).size).toBe(e.choices.length);
@@ -121,7 +130,13 @@ describe('whole course', () => {
 
   it('asks for two recognitions in a row before typing', () => {
     const random = seeded(5);
-    const { kinds } = play(newSave(now), buildLesson(lesson('u1-pair1'), newSave(now), random), 0.2, 500, random);
+    const { kinds } = play(
+      newSave(now),
+      buildLesson(lesson('u1-pair1'), newSave(now), random),
+      0.2,
+      500,
+      random,
+    );
     const run: Record<string, number> = {};
     for (const e of kinds) if (e.kind === 'recognise') run[e.char] = (run[e.char] ?? 0) + 1;
     expect(run.E).toBeGreaterThan(2);
@@ -132,7 +147,9 @@ describe('test-out', () => {
   it('covers everything, and unlocks units and reviews', () => {
     const plan = buildTestOut(3, seeded(1));
     expect(plan.exercises).toHaveLength(24);
-    expect(new Set(plan.exercises.map((e) => ('char' in e ? e.char : '')))).toEqual(new Set(charactersUpTo(3)));
+    expect(new Set(plan.exercises.map((e) => ('char' in e ? e.char : '')))).toEqual(
+      new Set(charactersUpTo(3)),
+    );
     const done = completeLesson(newSave(now), plan, 1, true, now).save;
     expect(done.course).toMatchObject({ unlockedUnit: 4, passed: [1, 2, 3] });
     expect(done.characters.L?.review.dueOn).toBe(addDays(today, 1));
@@ -161,7 +178,10 @@ describe('review', () => {
     expect(reschedule(r, day, false, false)).toEqual({ step: 0, dueOn: addDays(day, 1) });
   });
   it('repeats the interval when slow, and ignores early answers', () => {
-    expect(reschedule({ step: 1, dueOn: today }, today, true, false)).toEqual({ step: 1, dueOn: addDays(today, 3) });
+    expect(reschedule({ step: 1, dueOn: today }, today, true, false)).toEqual({
+      step: 1,
+      dueOn: addDays(today, 3),
+    });
     const early = { step: 2, dueOn: addDays(today, 4) };
     expect(reschedule(early, today, true, true)).toBe(early);
   });
@@ -171,8 +191,11 @@ describe('review', () => {
     const e: Exercise = { kind: 'recall', char: 'E' };
     const first = recordOutcome(save, gradeSingle(e, 'E', 500, false), { now: later, answered: new Set() });
     expect(first.save.characters.E?.review.step).toBe(1);
-    expect(first.xp).toBe(3 );
-    const second = recordOutcome(first.save, gradeSingle(e, 'T', 500, false), { now: later, answered: new Set(['E']) });
+    expect(first.xp).toBe(3);
+    const second = recordOutcome(first.save, gradeSingle(e, 'T', 500, false), {
+      now: later,
+      answered: new Set(['E']),
+    });
     expect(second.save.characters.E?.review.step).toBe(1);
   });
   it('puts the most overdue first', () => {
@@ -207,18 +230,25 @@ describe('sending', () => {
   it('praises good timing and adapts to pace', () => {
     expect(gradeSend('A', [120, 360], 120)).toMatchObject({ ok: true, goodTiming: true, dotMs: 120 });
     expect(gradeSend('A', [200, 600], 120).dotMs).toBeGreaterThan(120);
-    expect(gradeSend('A', [120, 180], 120)).toMatchObject({ ok: false, advice: 'Hold the dah a little longer.' });
+    expect(gradeSend('A', [120, 180], 120)).toMatchObject({
+      ok: false,
+      advice: 'Hold the dah a little longer.',
+    });
     expect(gradeSend('S', [100, 100], 120)).toMatchObject({ ok: false, sent: 'I' });
   });
 });
 
 describe('mastery and difficulty', () => {
   const results = (n: number, ok: number, ms: number) => ({
-    total: n, correct: ok,
+    total: n,
+    correct: ok,
     recent: Array.from({ length: n }, (_, i) => ({ ok: i < ok, ms, kind: 'typed' as const })),
   });
   const record = (listen: ReturnType<typeof results>) => ({
-    introducedAt: '', listen, send: emptyResults(), review: { step: 0, dueOn: today },
+    introducedAt: '',
+    listen,
+    send: emptyResults(),
+    review: { step: 0, dueOn: today },
   });
   it('needs ten answers, accuracy and speed', () => {
     expect(isSolid(record(results(9, 9, 500)))).toBe(false);
@@ -229,7 +259,10 @@ describe('mastery and difficulty', () => {
   });
   it('raises speed, then static, and drops static first', () => {
     let d = newSave(now).difficulty;
-    const run = (acc: number, unit = 4) => { for (let i = 0; i < 12; i++) d = adapt(d, acc, unit); return d; };
+    const run = (acc: number, unit = 4) => {
+      for (let i = 0; i < 12; i++) d = adapt(d, acc, unit);
+      return d;
+    };
     expect(run(1).overallWpm).toBe(6);
     expect(run(0.85).overallWpm).toBe(6);
     expect(run(1).overallWpm).toBe(7);
@@ -261,8 +294,15 @@ describe('streaks', () => {
   it('earns and spends freezes', () => {
     const week = extendStreak(s, addDays(today, 1)).streak;
     expect(week).toMatchObject({ current: 7, freezes: 1 });
-    expect(extendStreak(week, addDays(today, 3))).toMatchObject({ freezesUsed: 1, streak: { current: 8, freezes: 0 } });
-    expect(extendStreak(week, addDays(today, 4)).streak).toMatchObject({ current: 1, longest: 7, freezes: 1 });
+    expect(extendStreak(week, addDays(today, 3))).toMatchObject({
+      freezesUsed: 1,
+      streak: { current: 8, freezes: 0 },
+    });
+    expect(extendStreak(week, addDays(today, 4)).streak).toMatchObject({
+      current: 1,
+      longest: 7,
+      freezes: 1,
+    });
     expect(visibleStreak(week, addDays(today, 3))).toBe(7);
     expect(visibleStreak(week, addDays(today, 4))).toBe(0);
   });

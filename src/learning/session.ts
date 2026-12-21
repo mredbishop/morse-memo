@@ -15,7 +15,12 @@ export interface Session {
 }
 
 export const startSession = (plan: LessonPlan): Session => ({
-  plan, queue: plan.exercises, index: 0, retries: {}, recognised: {}, outcomes: [],
+  plan,
+  queue: plan.exercises,
+  index: 0,
+  retries: {},
+  recognised: {},
+  outcomes: [],
 });
 
 export const current = (s: Session) => s.queue[s.index];
@@ -24,7 +29,11 @@ export const isExam = (plan: LessonPlan) => plan.type === 'checkpoint' || plan.t
 
 /** Records an answer, queues a retry if needed and moves on. */
 export function advance(
-  s: Session, outcome: Outcome | null, known: string[], slow: boolean, random: Random,
+  s: Session,
+  outcome: Outcome | null,
+  known: string[],
+  slow: boolean,
+  random: Random,
 ): Session {
   const exercise = current(s);
   if (!exercise) return s;
@@ -54,12 +63,22 @@ export function advance(
   const next = queue[index];
   // New characters need two recognitions in a row before typing from memory.
   if (
-    s.plan.type === 'pair' && next?.kind === 'recall' &&
-    s.plan.newCharacters.includes(next.char) && (recognised[next.char] ?? 0) < 2 && known.length > 1
+    s.plan.type === 'pair' &&
+    next?.kind === 'recall' &&
+    s.plan.newCharacters.includes(next.char) &&
+    (recognised[next.char] ?? 0) < 2 &&
+    known.length > 1
   ) {
     queue[index] = { kind: 'recognise', char: next.char, choices: choicesFor(next.char, known, 2, random) };
   }
-  return { ...s, queue, index, retries, recognised, outcomes: outcome ? [...s.outcomes, outcome] : s.outcomes };
+  return {
+    ...s,
+    queue,
+    index,
+    retries,
+    recognised,
+    outcomes: outcome ? [...s.outcomes, outcome] : s.outcomes,
+  };
 }
 
 export interface Summary {
@@ -74,7 +93,9 @@ export function summarise(s: Session, relaxed = false): Summary {
   // Exams are judged on single characters; the closing message is the reward.
   const counted = isExam(s.plan) ? s.outcomes.filter((o) => 'char' in o.exercise) : s.outcomes;
   const answers = counted.flatMap((o) => o.answers);
-  const timed = answers.flatMap((a) => (a.ms === null || a.kind === 'sent' ? [] : [a.ms])).sort((a, b) => a - b);
+  const timed = answers
+    .flatMap((a) => (a.ms === null || a.kind === 'sent' ? [] : [a.ms]))
+    .sort((a, b) => a - b);
   const accuracy = answers.length ? answers.filter((a) => a.ok).length / answers.length : 1;
   const pace = paceOf(answers.filter((a) => a.kind !== 'sent').map((a) => ({ ...a, slow: a.replayed })));
   const accurateEnough = accuracy >= TUNING.checkpointAccuracy;
@@ -87,4 +108,3 @@ export function summarise(s: Session, relaxed = false): Summary {
     passed: !isExam(s.plan) || (accurateEnough && fastEnough),
   };
 }
-

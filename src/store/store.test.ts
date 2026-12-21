@@ -5,7 +5,10 @@ import { KEYS, load, parseSave } from './persistence';
 import { newSave } from './schema';
 
 const now = new Date(2026, 11, 21, 12);
-const played = () => ({ ...introduce(newSave(now), 'E', now), xp: { total: 120, byDay: { '2026-12-21': 120 } } });
+const played = () => ({
+  ...introduce(newSave(now), 'E', now),
+  xp: { total: 120, byDay: { '2026-12-21': 120 } },
+});
 
 beforeEach(() => {
   localStorage.clear();
@@ -75,7 +78,9 @@ describe('store', () => {
   });
   it('warns when storage is full, and refuses an unsafe restore', async () => {
     const store = await fresh();
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
     store.getState().setSettings({ toneHz: 700 });
     expect(store.getState().saving).toBe(false);
     expect(store.getState().save.settings.toneHz).toBe(700);

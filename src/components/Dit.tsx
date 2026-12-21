@@ -26,12 +26,20 @@ export function Dit({ mood = 'idle', size = 72 }: { mood?: Mood; size?: number }
     <Box
       aria-hidden
       sx={(t) => ({
-        width: size, height: size, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center',
+        width: size,
+        height: size,
+        flexShrink: 0,
+        borderRadius: '50%',
+        display: 'grid',
+        placeItems: 'center',
         color: '#0B1B2B',
         background: 'radial-gradient(circle at 35% 30%, #FFE3A3, #FFC145 55%, #E79F1C)',
         boxShadow: `0 0 ${size / 3}px ${size / 12}px ${t.palette.glow}`,
         ...(mood === 'happy' || mood === 'party'
-          ? { animation: 'dit-hop 380ms cubic-bezier(.3,1.6,.5,1)', '@keyframes dit-hop': { '40%': { transform: 'translateY(-10px) scale(1.06)' } } }
+          ? {
+              animation: 'dit-hop 380ms cubic-bezier(.3,1.6,.5,1)',
+              '@keyframes dit-hop': { '40%': { transform: 'translateY(-10px) scale(1.06)' } },
+            }
           : {}),
       })}
     >
@@ -44,7 +52,17 @@ export function DitSays({ mood, children }: { mood?: Mood; children: ReactNode }
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
       <Dit {...(mood ? { mood } : {})} size={60} />
-      <Paper elevation={0} sx={{ p: 1.75, borderRadius: '20px 20px 20px 6px', flex: 1, bgcolor: 'raised', border: 2, borderColor: 'divider' }}>
+      <Paper
+        elevation={0}
+        sx={{
+          p: 1.75,
+          borderRadius: '20px 20px 20px 6px',
+          flex: 1,
+          bgcolor: 'raised',
+          border: 2,
+          borderColor: 'divider',
+        }}
+      >
         {children}
       </Paper>
     </Box>

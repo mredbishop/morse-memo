@@ -53,11 +53,13 @@ export function LessonPlayer({ plan, onlyDueXp = false, onExit, onFinish }: Prop
   const exercise = current(session);
   if (!exercise) return null;
 
-  const known = [...new Set([
-    ...Object.keys(characters),
-    ...(plan.type === 'testout' ? plan.newCharacters : []),
-    ...(exercise.kind === 'copy' ? tokenize(exercise.text).filter((t) => t !== ' ') : []),
-  ])];
+  const known = [
+    ...new Set([
+      ...Object.keys(characters),
+      ...(plan.type === 'testout' ? plan.newCharacters : []),
+      ...(exercise.kind === 'copy' ? tokenize(exercise.text).filter((t) => t !== ' ') : []),
+    ]),
+  ];
 
   const answer = (outcome: Outcome, extra?: SendExtra) => {
     if (answered) return;
@@ -66,7 +68,9 @@ export function LessonPlayer({ plan, onlyDueXp = false, onExit, onFinish }: Prop
     useStore.getState().update((save) => {
       const r = recordOutcome(save, outcome, { now, answered: t.seen, onlyDueXp, adaptive: !exam });
       const events = [
-        ...(outcome.ok && outcome.exercise.kind === 'copy' && !outcome.exercise.story ? ['word' as const] : []),
+        ...(outcome.ok && outcome.exercise.kind === 'copy' && !outcome.exercise.story
+          ? ['word' as const]
+          : []),
         ...(outcome.goodTiming ? ['good-send' as const] : []),
       ];
       const a = award(r.save, events, now);
@@ -80,10 +84,21 @@ export function LessonPlayer({ plan, onlyDueXp = false, onExit, onFinish }: Prop
 
   const next = () => {
     const outcome = answered?.outcome ?? null;
-    if (exercise.kind === 'introduce') useStore.getState().update((s) => introduce(s, exercise.char, new Date()));
-    const slow = !!outcome && outcome.ok && outcome.exercise.kind === 'recall' &&
-      !useStore.getState().save.settings.relaxedTiming && outcome.answers.some((a) => a.ms !== null && !isFast(a));
-    const after = advance(session, outcome, Object.keys(useStore.getState().save.characters), slow, Math.random);
+    if (exercise.kind === 'introduce')
+      useStore.getState().update((s) => introduce(s, exercise.char, new Date()));
+    const slow =
+      !!outcome &&
+      outcome.ok &&
+      outcome.exercise.kind === 'recall' &&
+      !useStore.getState().save.settings.relaxedTiming &&
+      outcome.answers.some((a) => a.ms !== null && !isFast(a));
+    const after = advance(
+      session,
+      outcome,
+      Object.keys(useStore.getState().save.characters),
+      slow,
+      Math.random,
+    );
     setAnswered(null);
     if (isFinished(after)) {
       engine.stop();
@@ -92,7 +107,10 @@ export function LessonPlayer({ plan, onlyDueXp = false, onExit, onFinish }: Prop
   };
 
   const shared = {
-    known, outcome: answered?.outcome ?? null, onAnswer: answer, canReplay: plan.type !== 'testout',
+    known,
+    outcome: answered?.outcome ?? null,
+    onAnswer: answer,
+    canReplay: plan.type !== 'testout',
     ...(exam ? { play: { staticLevel: 0 } } : {}),
   };
   const adaptive = exam ? {} : { play: { staticLevel: useStore.getState().save.difficulty.staticLevel } };
@@ -101,14 +119,24 @@ export function LessonPlayer({ plan, onlyDueXp = false, onExit, onFinish }: Prop
     <Box
       component="main"
       sx={{
-        minHeight: '100dvh', maxWidth: 640, mx: 'auto', px: 2, display: 'flex', flexDirection: 'column',
-        pt: 'calc(8px + env(safe-area-inset-top))', pb: 'calc(12px + env(safe-area-inset-bottom))',
+        minHeight: '100dvh',
+        maxWidth: 640,
+        mx: 'auto',
+        px: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        pt: 'calc(8px + env(safe-area-inset-top))',
+        pb: 'calc(12px + env(safe-area-inset-bottom))',
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-        <IconButton aria-label="Leave lesson" onClick={() => setLeaving(true)} sx={{ ml: -1.5 }}><CloseRounded /></IconButton>
+        <IconButton aria-label="Leave lesson" onClick={() => setLeaving(true)} sx={{ ml: -1.5 }}>
+          <CloseRounded />
+        </IconButton>
         <LinearProgress
-          variant="determinate" aria-label="Lesson progress" sx={{ flex: 1 }}
+          variant="determinate"
+          aria-label="Lesson progress"
+          sx={{ flex: 1 }}
           value={(session.index / session.queue.length) * 100}
         />
       </Box>
@@ -122,18 +150,27 @@ export function LessonPlayer({ plan, onlyDueXp = false, onExit, onFinish }: Prop
       </Box>
 
       {answered && (
-        <Feedback key={`f${session.index}`} outcome={answered.outcome} extra={answered.extra} seed={session.index} onContinue={next} />
+        <Feedback
+          key={`f${session.index}`}
+          outcome={answered.outcome}
+          extra={answered.extra}
+          seed={session.index}
+          onContinue={next}
+        />
       )}
 
       <Dialog open={leaving} onClose={() => setLeaving(false)}>
         <DialogTitle>Leave this lesson?</DialogTitle>
-        <DialogContent>Your answers so far are saved, but the lesson will start again next time.</DialogContent>
+        <DialogContent>
+          Your answers so far are saved, but the lesson will start again next time.
+        </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={onExit}>Leave</Button>
-          <Button variant="contained" onClick={() => setLeaving(false)}>Keep going</Button>
+          <Button variant="contained" onClick={() => setLeaving(false)}>
+            Keep going
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>
   );
 }
-

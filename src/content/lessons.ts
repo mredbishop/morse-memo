@@ -25,13 +25,32 @@ export const LESSONS: LessonDefinition[] = UNITS.flatMap((unit) => {
   const middle: LessonDefinition[] =
     unit.id === 8
       ? SHORTHAND_LESSONS.map((shorthand, i) => ({
-          id: id(`shorthand${i + 1}`), unit: 8, type: 'words', title: `Radio shorthand ${i + 1}`, newCharacters: [], shorthand,
+          id: id(`shorthand${i + 1}`),
+          unit: 8,
+          type: 'words',
+          title: `Radio shorthand ${i + 1}`,
+          newCharacters: [],
+          shorthand,
         }))
-      : [{ id: id('words'), unit: unit.id, type: 'words', title: unit.id === 7 ? 'Mixed numbers' : 'Words', newCharacters: [] }];
+      : [
+          {
+            id: id('words'),
+            unit: unit.id,
+            type: 'words',
+            title: unit.id === 7 ? 'Mixed numbers' : 'Words',
+            newCharacters: [],
+          },
+        ];
   return [
     ...pairs,
     ...middle,
-    { id: id('story'), unit: unit.id, type: 'story', title: unit.id === 8 ? 'Radio contact' : 'Story', newCharacters: [] },
+    {
+      id: id('story'),
+      unit: unit.id,
+      type: 'story',
+      title: unit.id === 8 ? 'Radio contact' : 'Story',
+      newCharacters: [],
+    },
     { id: id('checkpoint'), unit: unit.id, type: 'checkpoint', title: 'Checkpoint', newCharacters: [] },
   ];
 });

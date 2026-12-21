@@ -12,12 +12,19 @@ import { LessonFlow } from '../lesson/LessonFlow';
 export function ReviewRoute() {
   const [today] = useState(() => localDay(new Date()));
   const [due] = useState(() => dueCharacters(useStore.getState().save, today).length);
-  if (due > 0) return <LessonFlow onRetry={() => {}} build={(save) => buildReview(save, today, Math.random)} />;
+  if (due > 0)
+    return <LessonFlow onRetry={() => {}} build={(save) => buildReview(save, today, Math.random)} />;
   return (
     <Page title="Daily review">
-      <DitSays mood="asleep">Nothing’s due today. Your memory’s in fine shape! Fancy drilling the sounds you mix up?</DitSays>
-      <Button component={Link} nativeButton={false} to="/practice/mixups" variant="contained">Practise mix-ups</Button>
-      <Button component={Link} nativeButton={false} to="/">Back to the map</Button>
+      <DitSays mood="asleep">
+        Nothing’s due today. Your memory’s in fine shape! Fancy drilling the sounds you mix up?
+      </DitSays>
+      <Button component={Link} nativeButton={false} to="/practice/mixups" variant="contained">
+        Practise mix-ups
+      </Button>
+      <Button component={Link} nativeButton={false} to="/">
+        Back to the map
+      </Button>
     </Page>
   );
 }

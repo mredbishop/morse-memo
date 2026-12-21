@@ -40,16 +40,33 @@ const PHYSICAL: Record<string, string> = { '+': '<AR>' };
 export const keyToChar = (key: string) => PHYSICAL[key] ?? (key.length === 1 ? key.toUpperCase() : null);
 
 /** Prompt on top, answer controls in thumb reach. Takes focus so typing works at once. */
-export function Stage({ title, lamp, children, controls, onKey, autoFocus = true }: {
-  title: string; lamp: ReactNode; children?: ReactNode; controls: ReactNode; onKey?: (e: React.KeyboardEvent) => void;
+export function Stage({
+  title,
+  lamp,
+  children,
+  controls,
+  onKey,
+  autoFocus = true,
+}: {
+  title: string;
+  lamp: ReactNode;
+  children?: ReactNode;
+  controls: ReactNode;
+  onKey?: (e: React.KeyboardEvent) => void;
   /** Off when a control inside takes focus instead. */
   autoFocus?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (autoFocus) ref.current?.focus({ preventScroll: true }); }, [autoFocus]);
+  useEffect(() => {
+    if (autoFocus) ref.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
   return (
     <Box
-      ref={ref} tabIndex={-1} role="group" aria-label={title} data-testid="exercise"
+      ref={ref}
+      tabIndex={-1}
+      role="group"
+      aria-label={title}
+      data-testid="exercise"
       onKeyDown={(e) => {
         if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         // Answering moves focus to Continue, and the same Enter press must not click it.
@@ -58,8 +75,20 @@ export function Stage({ title, lamp, children, controls, onKey, autoFocus = true
       }}
       sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, outline: 'none !important' }}
     >
-      <Typography variant="h2" component="h1" sx={{ textAlign: 'center' }}>{title}</Typography>
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.5, py: 1.5 }}>
+      <Typography variant="h2" component="h1" sx={{ textAlign: 'center' }}>
+        {title}
+      </Typography>
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 1.5,
+          py: 1.5,
+        }}
+      >
         {lamp}
         {children}
       </Box>
@@ -68,10 +97,10 @@ export function Stage({ title, lamp, children, controls, onKey, autoFocus = true
   );
 }
 
-const onReplayKey = (e: React.KeyboardEvent, replay: () => void) => {
+const onReplayKey = (e: React.KeyboardEvent, replay: () => void, allowed: boolean) => {
   if (e.key !== 'ArrowUp') return false;
   e.preventDefault();
-  replay();
+  if (allowed) replay();
   return true;
 };
 
@@ -109,29 +138,51 @@ export function Introduce({ exercise: { char }, onDone }: { exercise: Of<'introd
     <Stage
       title={shown ? `This is ${nameOf(char)}` : 'New sound. Just listen.'}
       lamp={<SignalLamp reveal size={88} />}
-      onKey={(e) => { if (e.key === 'Enter' && shown && !ownButton(e)) onDone(); }}
+      onKey={(e) => {
+        if (e.key === 'Enter' && shown && !ownButton(e)) onDone();
+      }}
       controls={
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           <Button variant="outlined" onClick={() => void (shown ? play(char) : run())}>
             {blocked ? 'Tap to listen' : 'Hear it again'}
           </Button>
-          <Button variant="contained" size="large" disabled={!shown} onClick={onDone}>Got it</Button>
+          <Button variant="contained" size="large" disabled={!shown} onClick={onDone}>
+            Got it
+          </Button>
         </Box>
       }
     >
       <Box aria-live="polite" sx={{ minHeight: 170, display: 'grid', placeItems: 'center' }}>
         {shown ? (
           <Box sx={{ textAlign: 'center' }}>
-            <Typography sx={{ fontFamily: 'h1.fontFamily', fontWeight: 600, fontSize: 112, lineHeight: 1, color: 'accentText' }}>{labelOf(char)}</Typography>
+            <Typography
+              sx={{
+                fontFamily: 'h1.fontFamily',
+                fontWeight: 600,
+                fontSize: 112,
+                lineHeight: 1,
+                color: 'accentText',
+              }}
+            >
+              {labelOf(char)}
+            </Typography>
             <Typography sx={{ fontSize: 24, fontWeight: 800 }}>{soundWord(char)}</Typography>
           </Box>
-        ) : <Dit mood="listening" size={80} />}
+        ) : (
+          <Dit mood="listening" size={80} />
+        )}
       </Box>
     </Stage>
   );
 }
 
-export function Recognise({ exercise, outcome, onAnswer, canReplay = true, play = {} }: ExerciseProps<Of<'recognise'>>) {
+export function Recognise({
+  exercise,
+  outcome,
+  onAnswer,
+  canReplay = true,
+  play = {},
+}: ExerciseProps<Of<'recognise'>>) {
   const { char, choices } = exercise;
   const { status, replay, measure } = usePrompt(char, play, !outcome);
   const heard = status !== 'blocked' && status !== 'idle';
@@ -142,9 +193,10 @@ export function Recognise({ exercise, outcome, onAnswer, canReplay = true, play 
   };
   return (
     <Stage
-      title="Which one did you hear?" lamp={<SignalLamp reveal={!!outcome} />}
+      title="Which one did you hear?"
+      lamp={<SignalLamp reveal={!!outcome} />}
       onKey={(e) => {
-        if (outcome || onReplayKey(e, replay)) return;
+        if (outcome || onReplayKey(e, replay, canReplay || status === 'idle' || status === 'blocked')) return;
         const typed = keyToChar(e.key);
         const digits = choices.some((c) => /\d/.test(c));
         const byNumber = digits ? undefined : choices[Number(e.key) - 1];
@@ -158,13 +210,30 @@ export function Recognise({ exercise, outcome, onAnswer, canReplay = true, play 
             const wrong = outcome && !outcome.ok && outcome.given[0] === c;
             return (
               <ButtonBase
-                key={c} aria-label={nameOf(c)} disabled={!!outcome || !heard} onClick={() => answer(c)}
+                key={c}
+                aria-label={nameOf(c)}
+                disabled={!!outcome || !heard}
+                onClick={() => answer(c)}
                 sx={(t) => ({
-                  height: choices.length > 2 ? 92 : 124, borderRadius: '20px', fontFamily: 'h1.fontFamily', fontWeight: 600,
-                  fontSize: 44, bgcolor: 'raised', border: `3px solid ${t.palette.divider}`, boxShadow: `0 5px 0 ${t.palette.edge}`,
+                  height: choices.length > 2 ? 92 : 124,
+                  borderRadius: '20px',
+                  fontFamily: 'h1.fontFamily',
+                  fontWeight: 600,
+                  fontSize: 44,
+                  bgcolor: 'raised',
+                  border: `3px solid ${t.palette.divider}`,
+                  boxShadow: `0 5px 0 ${t.palette.edge}`,
                   '&:active': { transform: 'translateY(4px)', boxShadow: 'none' },
-                  ...(right && { bgcolor: 'success.main', color: 'success.contrastText', borderColor: 'success.main' }),
-                  ...(wrong && { bgcolor: 'error.main', color: 'error.contrastText', borderColor: 'error.main' }),
+                  ...(right && {
+                    bgcolor: 'success.main',
+                    color: 'success.contrastText',
+                    borderColor: 'success.main',
+                  }),
+                  ...(wrong && {
+                    bgcolor: 'error.main',
+                    color: 'error.contrastText',
+                    borderColor: 'error.main',
+                  }),
                 })}
               >
                 {labelOf(c)}
@@ -179,7 +248,14 @@ export function Recognise({ exercise, outcome, onAnswer, canReplay = true, play 
   );
 }
 
-export function Recall({ exercise, outcome, onAnswer, known, canReplay = true, play = {} }: ExerciseProps<Of<'recall'>>) {
+export function Recall({
+  exercise,
+  outcome,
+  onAnswer,
+  known,
+  canReplay = true,
+  play = {},
+}: ExerciseProps<Of<'recall'>>) {
   const { status, replay, measure } = usePrompt(exercise.char, play, !outcome);
   const heard = status !== 'blocked' && status !== 'idle';
   const answer = (given: string) => {
@@ -189,15 +265,28 @@ export function Recall({ exercise, outcome, onAnswer, known, canReplay = true, p
   };
   return (
     <Stage
-      title="Type what you hear" lamp={<SignalLamp reveal={!!outcome} />}
+      title="Type what you hear"
+      lamp={<SignalLamp reveal={!!outcome} />}
       onKey={(e) => {
-        if (outcome || onReplayKey(e, replay)) return;
+        if (outcome || onReplayKey(e, replay, canReplay || status === 'idle' || status === 'blocked')) return;
         const given = keyToChar(e.key);
         if (given && given !== ' ') answer(given);
       }}
       controls={<AnswerPad known={known} onKey={answer} disabled={!!outcome} />}
     >
-      <Box sx={(t) => ({ width: 88, height: 88, borderRadius: '20px', border: `3px dashed ${t.palette.divider}`, display: 'grid', placeItems: 'center', fontFamily: 'h1.fontFamily', fontSize: 52, fontWeight: 600 })}>
+      <Box
+        sx={(t) => ({
+          width: 88,
+          height: 88,
+          borderRadius: '20px',
+          border: `3px dashed ${t.palette.divider}`,
+          display: 'grid',
+          placeItems: 'center',
+          fontFamily: 'h1.fontFamily',
+          fontSize: 52,
+          fontWeight: 600,
+        })}
+      >
         {outcome?.given[0] ? labelOf(outcome.given[0]) : '?'}
       </Box>
       <ListenButton status={status} onClick={replay} canReplay={canReplay && !outcome} />
@@ -205,13 +294,25 @@ export function Recall({ exercise, outcome, onAnswer, known, canReplay = true, p
   );
 }
 
-export function Copy({ exercise, outcome, onAnswer, known, canReplay = true, play = {}, title }: ExerciseProps<Of<'copy'>> & { title?: string }) {
+export function Copy({
+  exercise,
+  outcome,
+  onAnswer,
+  known,
+  canReplay = true,
+  play = {},
+  title,
+}: ExerciseProps<Of<'copy'>> & { title?: string }) {
   const { status, replay } = usePrompt(exercise.text, play, !outcome);
   const [typed, setTyped] = useState<string[]>([]);
   const expected = tokenize(exercise.text);
   const limit = expected.length + 10;
-  const add = (c: string) => { if (!outcome) setTyped((t) => (t.length < limit ? [...t, c] : t)); };
-  const back = () => { if (!outcome) setTyped((t) => t.slice(0, -1)); };
+  const add = (c: string) => {
+    if (!outcome) setTyped((t) => (t.length < limit ? [...t, c] : t));
+  };
+  const back = () => {
+    if (!outcome) setTyped((t) => t.slice(0, -1));
+  };
   const submit = () => {
     if (!outcome && typed.some((c) => c !== ' ')) onAnswer(gradeCopy(exercise, expected, typed));
   };
@@ -220,31 +321,64 @@ export function Copy({ exercise, outcome, onAnswer, known, canReplay = true, pla
       title={title ?? (exercise.story ? 'What does the message say?' : 'Decode the word')}
       lamp={<SignalLamp reveal={!!outcome} size={72} />}
       onKey={(e) => {
-        if (outcome || onReplayKey(e, replay)) return;
+        if (outcome || onReplayKey(e, replay, canReplay || status === 'idle' || status === 'blocked')) return;
         if (ownButton(e) && (e.key === ' ' || e.key === 'Enter')) return;
         if (e.key === 'Enter') submit();
-        else if (e.key === 'Backspace') { e.preventDefault(); back(); }
-        else {
+        else if (e.key === 'Backspace') {
+          e.preventDefault();
+          back();
+        } else {
           const c = keyToChar(e.key);
-          if (c && (c === ' ' || known.includes(c))) { e.preventDefault(); add(c); }
+          if (c && (c === ' ' || known.includes(c))) {
+            e.preventDefault();
+            add(c);
+          }
         }
       }}
       controls={
         <Box sx={{ display: 'grid', gap: 1.25 }}>
           <AnswerPad known={known} onKey={add} onBackspace={back} disabled={!!outcome} />
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 1 }}>
-            <Button variant="outlined" disabled={!!outcome} onMouseDown={(e) => e.preventDefault()} onClick={() => add(' ')}>Space</Button>
-            <Button variant="contained" disabled={!!outcome || !typed.some((c) => c !== ' ')} onMouseDown={(e) => e.preventDefault()} onClick={submit}>Check</Button>
+            <Button
+              variant="outlined"
+              disabled={!!outcome}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => add(' ')}
+            >
+              Space
+            </Button>
+            <Button
+              variant="contained"
+              disabled={!!outcome || !typed.some((c) => c !== ' ')}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={submit}
+            >
+              Check
+            </Button>
           </Box>
         </Box>
       }
     >
       <Box
-        data-testid="typed" aria-label="Your answer"
+        data-testid="typed"
+        aria-label="Your answer"
         sx={(t) => ({
-          width: '100%', minHeight: 60, borderRadius: '16px', border: `3px dashed ${t.palette.divider}`, px: 2, py: 1,
-          display: 'grid', placeItems: 'center', textAlign: 'center', fontFamily: MONO, fontSize: 24, fontWeight: 700,
-          letterSpacing: 2, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', color: typed.length ? 'text.primary' : 'text.secondary',
+          width: '100%',
+          minHeight: 60,
+          borderRadius: '16px',
+          border: `3px dashed ${t.palette.divider}`,
+          px: 2,
+          py: 1,
+          display: 'grid',
+          placeItems: 'center',
+          textAlign: 'center',
+          fontFamily: MONO,
+          fontSize: 24,
+          fontWeight: 700,
+          letterSpacing: 2,
+          overflowWrap: 'anywhere',
+          whiteSpace: 'pre-wrap',
+          color: typed.length ? 'text.primary' : 'text.secondary',
         })}
       >
         {typed.length ? typed.map(labelOf).join('') : 'Type as you listen'}
@@ -270,7 +404,11 @@ export function Send({ exercise, outcome, onAnswer }: ExerciseProps<Of<'send'>>)
     useStore.getState().update((s) => ({ ...s, sending: { dotMs: result.dotMs } }));
     onAnswer(
       {
-        exercise, ok: result.ok, accuracy: result.ok ? 1 : 0, given: result.sent ? [result.sent] : [], goodTiming: result.goodTiming,
+        exercise,
+        ok: result.ok,
+        accuracy: result.ok ? 1 : 0,
+        given: result.sent ? [result.sent] : [],
+        goodTiming: result.goodTiming,
         answers: [{ char, kind: 'sent', ok: result.ok, ms: null, heardAs: result.ok ? null : result.sent }],
       },
       { presses: presses.current, advice: result.advice },
@@ -279,29 +417,49 @@ export function Send({ exercise, outcome, onAnswer }: ExerciseProps<Of<'send'>>)
 
   return (
     <Stage
-      title="Your turn. Send this letter." lamp={null} autoFocus={false}
+      title="Your turn. Send this letter."
+      lamp={null}
+      autoFocus={false}
       controls={
         <Box sx={{ pb: 1.5 }}>
           <Keyer
             disabled={!!outcome}
-            onPress={() => { clearTimeout(timer.current); stop(); }}
+            onPress={() => {
+              clearTimeout(timer.current);
+              stop();
+            }}
             onRelease={(held) => {
               presses.current = [...presses.current, held];
               setCount(presses.current.length);
               const dot = useStore.getState().save.sending.dotMs;
               clearTimeout(timer.current);
               // Wait a little longer when there may be more to come.
-              timer.current = setTimeout(finish, presses.current.length < target ? 1100 : Math.max(450, dot * 3));
+              timer.current = setTimeout(
+                finish,
+                presses.current.length < target ? 1100 : Math.max(450, dot * 3),
+              );
             }}
           />
         </Box>
       }
     >
-      <Typography sx={{ fontFamily: 'h1.fontFamily', fontWeight: 600, fontSize: 104, lineHeight: 1, color: 'accentText' }}>{labelOf(char)}</Typography>
+      <Typography
+        sx={{
+          fontFamily: 'h1.fontFamily',
+          fontWeight: 600,
+          fontSize: 104,
+          lineHeight: 1,
+          color: 'accentText',
+        }}
+      >
+        {labelOf(char)}
+      </Typography>
       <Typography role="status" sx={{ color: 'text.secondary', minHeight: 24 }}>
         {count ? `${count} ${count === 1 ? 'tap' : 'taps'}` : 'Use the key below, or hold Space'}
       </Typography>
-      <Button variant="outlined" disabled={!!outcome || count > 0} onClick={() => void play(char)}>Remind me</Button>
+      <Button variant="outlined" disabled={!!outcome || count > 0} onClick={() => void play(char)}>
+        Remind me
+      </Button>
     </Stage>
   );
 }

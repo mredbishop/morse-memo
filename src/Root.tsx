@@ -16,7 +16,10 @@ const StorageTrouble = lazy(async () => ({
 
 /** App-wide notices that can appear over any screen. */
 export function Root() {
-  const { needRefresh: [updateReady, setUpdateReady], updateServiceWorker } = useRegisterSW();
+  const {
+    needRefresh: [updateReady, setUpdateReady],
+    updateServiceWorker,
+  } = useRegisterSW();
   const inLesson = useStore((s) => s.inLesson);
   const saving = useStore((s) => s.saving);
   const unreadable = useStore((s) => s.loadStatus === 'damaged' || s.loadStatus === 'newer');
@@ -29,17 +32,39 @@ export function Root() {
   return (
     <>
       {!saving && (
-        <Alert severity="warning" variant="filled" sx={{ borderRadius: 0, pt: 'max(6px, env(safe-area-inset-top))', bgcolor: 'primary.main', color: 'primary.contrastText' }}>
-          Progress isn’t being saved. Your browser’s storage is full or blocked. Back up in Settings before you close this page.
+        <Alert
+          severity="warning"
+          variant="filled"
+          sx={{
+            borderRadius: 0,
+            pt: 'max(6px, env(safe-area-inset-top))',
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
+          }}
+        >
+          Progress isn’t being saved. Your browser’s storage is full or blocked. Back up in Settings before
+          you close this page.
         </Alert>
       )}
       <Outlet />
-      {unreadable && <Suspense><StorageTrouble /></Suspense>}
+      {unreadable && (
+        <Suspense>
+          <StorageTrouble />
+        </Suspense>
+      )}
       <Dialog open={changedElsewhere}>
         <DialogTitle>Morse Memo is open in another tab</DialogTitle>
         <DialogContent>Your progress changed there. Reload it here to carry on safely.</DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button variant="contained" onClick={() => { reload(); window.location.hash = '#/'; }}>Reload progress</Button>
+          <Button
+            variant="contained"
+            onClick={() => {
+              reload();
+              window.location.hash = '#/';
+            }}
+          >
+            Reload progress
+          </Button>
         </DialogActions>
       </Dialog>
       <Snackbar
@@ -48,8 +73,12 @@ export function Root() {
         message="A new version is ready"
         action={
           <>
-            <Button size="small" onClick={() => void updateServiceWorker()} sx={{ color: 'inherit' }}>Update</Button>
-            <Button size="small" onClick={() => setUpdateReady(false)} sx={{ color: 'inherit' }}>Later</Button>
+            <Button size="small" onClick={() => void updateServiceWorker()} sx={{ color: 'inherit' }}>
+              Update
+            </Button>
+            <Button size="small" onClick={() => setUpdateReady(false)} sx={{ color: 'inherit' }}>
+              Later
+            </Button>
           </>
         }
       />

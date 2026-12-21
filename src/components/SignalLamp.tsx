@@ -19,11 +19,19 @@ export function SignalLamp({ reveal = false, size = 96 }: { reveal?: boolean; si
       aria-hidden
       sx={(t) => ({
         // Kept small on purpose: fast flashing is only safe over a small area.
-        width: Math.min(96, size), height: Math.min(96, size), borderRadius: '50%', flexShrink: 0,
-        display: 'grid', placeItems: 'center',
-        color: 'text.secondary', bgcolor: 'raised', border: `4px solid ${t.palette.divider}`,
+        width: Math.min(96, size),
+        height: Math.min(96, size),
+        borderRadius: '50%',
+        flexShrink: 0,
+        display: 'grid',
+        placeItems: 'center',
+        color: 'text.secondary',
+        bgcolor: 'raised',
+        border: `4px solid ${t.palette.divider}`,
         '&[data-lit="true"]': {
-          color: '#0B1B2B', bgcolor: 'primary.main', borderColor: 'primary.light',
+          color: '#0B1B2B',
+          bgcolor: 'primary.main',
+          borderColor: 'primary.light',
           boxShadow: `0 0 28px 6px ${t.palette.glow}`,
         },
       })}

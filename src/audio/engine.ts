@@ -38,7 +38,12 @@ class AudioEngine {
   /** Call from a tap or key press: browsers block sound until then. */
   async unlock(): Promise<boolean> {
     try {
-      this.context ??= new AudioContext({ latencyHint: 'interactive' });
+      if (!this.context) {
+        // Where Safari supports it, this keeps sound on when an iPhone is set to silent.
+        const session = (navigator as { audioSession?: { type: string } }).audioSession;
+        if (session) session.type = 'playback';
+        this.context = new AudioContext({ latencyHint: 'interactive' });
+      }
       if (this.context.state !== 'running') {
         // Some browsers never settle resume() without a gesture.
         await Promise.race([this.context.resume(), new Promise((r) => setTimeout(r, 400))]);
@@ -66,7 +71,7 @@ class AudioEngine {
     this.stop();
 
     const ctx = this.context;
-    const latency = ctx && !options.silent ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
+    const latency = ctx && !options.silent ? ctx.outputLatency || ctx.baseLatency || 0 : 0;
     const startedAt = performance.now() + (LEAD + latency) * 1000;
     const nodes: AudioNode[] = [];
     const sources: AudioScheduledSourceNode[] = [];
@@ -161,7 +166,10 @@ class AudioEngine {
     const cleanTimer = setTimeout(cleanup, endsAt - performance.now() + 600);
 
     const playback: Playback = {
-      timeline, startedAt, endsAt, done,
+      timeline,
+      startedAt,
+      endsAt,
+      done,
       stop: () => {
         clearTimeout(endTimer);
         clearTimeout(cleanTimer);
@@ -216,7 +224,9 @@ class AudioEngine {
     const ctx = this.context;
     if (!ctx || ctx.state !== 'running' || volume <= 0 || this.active) return;
     const notes = {
-      correct: [784, 1175], missed: [233, 196], complete: [523, 659, 784, 1047],
+      correct: [784, 1175],
+      missed: [233, 196],
+      complete: [523, 659, 784, 1047],
       fanfare: [392, 523, 659, 784, 1047, 1319],
     }[name];
     notes.forEach((hz, i) => {

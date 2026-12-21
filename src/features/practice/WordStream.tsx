@@ -73,11 +73,18 @@ export function WordStream({ storm = false }: { storm?: boolean }) {
   return (
     <ModeFrame title={storm ? 'Storm' : 'Word stream'} status={storm ? `Static ${level} of 3` : `${wpm} WPM`}>
       {milestone && outcome && (
-        <Alert icon={<EmojiEventsRounded />} severity="success" onClose={() => setMilestone(null)}>New best: {milestone} words per minute!</Alert>
+        <Alert icon={<EmojiEventsRounded />} severity="success" onClose={() => setMilestone(null)}>
+          New best: {milestone} words per minute!
+        </Alert>
       )}
       <Copy
-        key={round} title="Copy what you hear" exercise={{ kind: 'copy', text }} known={Object.keys(learned)}
-        outcome={outcome} onAnswer={answer} canReplay={storm}
+        key={round}
+        title="Copy what you hear"
+        exercise={{ kind: 'copy', text }}
+        known={Object.keys(learned)}
+        outcome={outcome}
+        onAnswer={answer}
+        canReplay={storm}
         play={{ overallWpm: playedAt, staticLevel: storm ? level : 0 }}
       />
       {outcome && <Feedback outcome={outcome} extra={null} seed={round} onContinue={next} />}

@@ -18,13 +18,10 @@ export const limitFor = (kind: CharacterAnswer['kind']) =>
 export function paceOf(
   answers: { kind: CharacterAnswer['kind']; ms: number | null; slow?: boolean | undefined }[],
 ): number | null {
-  return median(
-    answers.flatMap((a) => (a.slow ? [99] : a.ms === null ? [] : [a.ms / limitFor(a.kind)])),
-  );
+  return median(answers.flatMap((a) => (a.slow ? [99] : a.ms === null ? [] : [a.ms / limitFor(a.kind)])));
 }
 
-export const isFast = (a: CharacterAnswer) =>
-  !a.replayed && a.ms !== null && a.ms <= limitFor(a.kind);
+export const isFast = (a: CharacterAnswer) => !a.replayed && a.ms !== null && a.ms <= limitFor(a.kind);
 
 export const accuracyOf = (r: RecentResults) =>
   r.recent.length === 0 ? 0 : r.recent.filter((x) => x.ok).length / r.recent.length;

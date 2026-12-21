@@ -31,24 +31,64 @@ import { download } from './files';
 import { RestoreBackup } from './RestoreBackup';
 
 const Section = ({ id, title, children }: { id?: string; title: string; children: ReactNode }) => (
-  <Card component="section" id={id} sx={{ p: 2, display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)', scrollMarginTop: 16 }}>
+  <Card
+    component="section"
+    id={id}
+    sx={{ p: 2, display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)', scrollMarginTop: 16 }}
+  >
     <Typography variant="h2">{title}</Typography>
     {children}
   </Card>
 );
 
-function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+function Choice<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (v: T) => void;
+}) {
   return (
     <Box>
       <Typography sx={{ fontWeight: 800, mb: 0.75 }}>{label}</Typography>
-      <ToggleButtonGroup exclusive fullWidth value={value} onChange={(_, v: T | null) => v !== null && onChange(v)} aria-label={label}>
-        {options.map(([v, text]) => <ToggleButton key={v} value={v} sx={{ px: 1, lineHeight: 1.2 }}>{text}</ToggleButton>)}
+      <ToggleButtonGroup
+        exclusive
+        fullWidth
+        value={value}
+        onChange={(_, v: T | null) => v !== null && onChange(v)}
+        aria-label={label}
+      >
+        {options.map(([v, text]) => (
+          <ToggleButton key={v} value={v} sx={{ px: 1, lineHeight: 1.2 }}>
+            {text}
+          </ToggleButton>
+        ))}
       </ToggleButtonGroup>
     </Box>
   );
 }
 
-function Range({ label, value, min, max, step, format, onChange }: { label: string; value: number; min: number; max: number; step: number; format: (v: number) => string; onChange: (v: number) => void }) {
+function Range({
+  label,
+  value,
+  min,
+  max,
+  step,
+  format,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  format: (v: number) => string;
+  onChange: (v: number) => void;
+}) {
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -56,7 +96,15 @@ function Range({ label, value, min, max, step, format, onChange }: { label: stri
         <Typography sx={{ color: 'text.secondary' }}>{format(value)}</Typography>
       </Box>
       <Box sx={{ px: 1.5 }}>
-        <Slider aria-label={label} value={value} min={min} max={max} step={step} getAriaValueText={format} onChange={(_, v) => onChange(v as number)} />
+        <Slider
+          aria-label={label}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          getAriaValueText={format}
+          onChange={(_, v) => onChange(v as number)}
+        />
       </Box>
     </Box>
   );
@@ -81,9 +129,12 @@ export function SettingsScreen() {
   const [resetting, setResetting] = useState(false);
   const [typed, setTyped] = useState('');
 
-  useEffect(() => { if (hash) document.querySelector(hash)?.scrollIntoView(); }, [hash]);
+  useEffect(() => {
+    if (hash) document.querySelector(hash)?.scrollIntoView();
+  }, [hash]);
 
-  const setProfile = (patch: Partial<SaveData['profile']>) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
+  const setProfile = (patch: Partial<SaveData['profile']>) =>
+    update((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
 
   const backUp = async (how: 'file' | 'copy') => {
     const now = new Date();
@@ -97,72 +148,217 @@ export function SettingsScreen() {
       return;
     }
     update((s) => ({ ...s, lastBackupAt: now.toISOString() }));
-    setNote(how === 'file' ? 'Backup downloaded. Keep it somewhere safe.' : 'Backup copied. Paste it somewhere safe.');
+    setNote(
+      how === 'file'
+        ? 'Backup downloaded. Keep it somewhere safe.'
+        : 'Backup copied. Paste it somewhere safe.',
+    );
   };
 
   return (
     <Page title="Settings">
       <Section id="backup" title="Backup and restore">
         <Typography>
-          Your progress lives only in this browser. Clearing browser data erases it, and Safari can too after a week without a visit. A backup keeps it safe and moves it between devices.
+          Your progress lives only in this browser. Clearing browser data erases it, and Safari can too after
+          a week without a visit. A backup keeps it safe and moves it between devices.
         </Typography>
         <Typography sx={{ fontWeight: 800 }}>
-          Last backup: {save.lastBackupAt ? new Date(save.lastBackupAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'never'}
+          Last backup:{' '}
+          {save.lastBackupAt
+            ? new Date(save.lastBackupAt).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
+            : 'never'}
         </Typography>
-        <Button variant="contained" startIcon={<DownloadRounded />} onClick={() => void backUp('file')}>Download backup</Button>
-        <Button variant="outlined" startIcon={<ContentCopyRounded />} onClick={() => void backUp('copy')}>Copy backup text</Button>
+        <Button variant="contained" startIcon={<DownloadRounded />} onClick={() => void backUp('file')}>
+          Download backup
+        </Button>
+        <Button variant="outlined" startIcon={<ContentCopyRounded />} onClick={() => void backUp('copy')}>
+          Copy backup text
+        </Button>
         <RestoreBackup onRestored={() => setNote('Backup restored. Welcome back!')} />
-        {canUndo && <Button variant="outlined" startIcon={<UndoRounded />} onClick={() => setNote(undo() ? 'Restore undone.' : 'The earlier progress couldn’t be read.')}>Undo restore</Button>}
+        {canUndo && (
+          <Button
+            variant="outlined"
+            startIcon={<UndoRounded />}
+            onClick={() => setNote(undo() ? 'Restore undone.' : 'The earlier progress couldn’t be read.')}
+          >
+            Undo restore
+          </Button>
+        )}
       </Section>
 
       <Section id="install" title="On your home screen">
-        {isInstalled() ? <Typography>Morse Memo is installed and works offline.</Typography> : (
+        {isInstalled() ? (
+          <Typography>Morse Memo is installed and works offline.</Typography>
+        ) : (
           <>
-            <Typography>Install Morse Memo to open it like an app and practise without a connection.</Typography>
-            {canPrompt && <Button variant="contained" startIcon={<InstallMobileRounded />} onClick={() => void install()}>Install</Button>}
-            {!canPrompt && (isAppleMobile() ? (
-              <Alert severity="info">
-                In Safari, tap Share, then Add to Home Screen. The installed app keeps its own progress, so make a backup here first and restore it there.
-              </Alert>
-            ) : <Typography sx={{ color: 'text.secondary' }}>Open your browser’s menu and choose Install or Add to Home screen.</Typography>)}
+            <Typography>
+              Install Morse Memo to open it like an app and practise without a connection.
+            </Typography>
+            {canPrompt && (
+              <Button variant="contained" startIcon={<InstallMobileRounded />} onClick={() => void install()}>
+                Install
+              </Button>
+            )}
+            {!canPrompt &&
+              (isAppleMobile() ? (
+                <Alert severity="info">
+                  In Safari, tap Share, then Add to Home Screen. The installed app keeps its own progress, so
+                  make a backup here first and restore it there.
+                </Alert>
+              ) : (
+                <Typography sx={{ color: 'text.secondary' }}>
+                  Open your browser’s menu and choose Install or Add to Home screen.
+                </Typography>
+              ))}
           </>
         )}
       </Section>
 
       <Section title="Sound">
-        <Range label="Volume" value={settings.volume} min={0} max={1} step={0.05} format={percent} onChange={(volume) => setSettings({ volume })} />
-        <Range label="Pitch" value={settings.toneHz} min={400} max={900} step={10} format={(v) => `${v} Hz`} onChange={(toneHz) => setSettings({ toneHz })} />
-        <Range label="Chimes and fanfares" value={settings.effectsVolume} min={0} max={1} step={0.05} format={percent} onChange={(effectsVolume) => setSettings({ effectsVolume })} />
-        <Button variant="outlined" startIcon={<PlayArrowRounded />} onClick={() => void play('E T')}>Test sound</Button>
+        <Range
+          label="Volume"
+          value={settings.volume}
+          min={0}
+          max={1}
+          step={0.05}
+          format={percent}
+          onChange={(volume) => setSettings({ volume })}
+        />
+        <Range
+          label="Pitch"
+          value={settings.toneHz}
+          min={400}
+          max={900}
+          step={10}
+          format={(v) => `${v} Hz`}
+          onChange={(toneHz) => setSettings({ toneHz })}
+        />
+        <Range
+          label="Chimes and fanfares"
+          value={settings.effectsVolume}
+          min={0}
+          max={1}
+          step={0.05}
+          format={percent}
+          onChange={(effectsVolume) => setSettings({ effectsVolume })}
+        />
+        <Button variant="outlined" startIcon={<PlayArrowRounded />} onClick={() => void play('E T')}>
+          Test sound
+        </Button>
       </Section>
 
       <Section title="Learning">
-        <Choice label="Daily goal" value={profile.dailyGoalXp} options={[[20, 'Gentle'], [40, 'Steady'], [60, 'Full sail']]} onChange={(dailyGoalXp) => setProfile({ dailyGoalXp })} />
-        <TextField label="Your name" value={profile.name} onChange={(e) => setProfile({ name: e.target.value })} slotProps={{ htmlInput: { maxLength: 40 } }} />
-        <FormControlLabel control={<Switch checked={settings.relaxedTiming} onChange={(e) => setSettings({ relaxedTiming: e.target.checked })} />} label="Relaxed timing: pass on accuracy alone" />
+        <Choice
+          label="Daily goal"
+          value={profile.dailyGoalXp}
+          options={[
+            [20, 'Gentle'],
+            [40, 'Steady'],
+            [60, 'Full sail'],
+          ]}
+          onChange={(dailyGoalXp) => setProfile({ dailyGoalXp })}
+        />
+        <TextField
+          label="Your name"
+          value={profile.name}
+          onChange={(e) => setProfile({ name: e.target.value })}
+          slotProps={{ htmlInput: { maxLength: 40 } }}
+        />
+        <FormControlLabel
+          control={
+            <Switch
+              checked={settings.relaxedTiming}
+              onChange={(e) => setSettings({ relaxedTiming: e.target.checked })}
+            />
+          }
+          label="Relaxed timing: pass on accuracy alone"
+        />
       </Section>
 
       <Section title="Look and signals">
-        <Choice label="Theme" value={settings.theme} options={[['night', 'Night'], ['day', 'Day'], ['system', 'Match device']]} onChange={(theme) => setSettings({ theme })} />
         <Choice
-          label="Signals" value={settings.signalMode} options={[['sound', 'Sound'], ['sound+flash', 'Sound and lamp'], ['flash', 'Lamp only']]}
-          onChange={(v) => (v === 'sound' || settings.signalMode !== 'sound' ? setSettings({ signalMode: v }) : setWantsFlash(v))}
+          label="Theme"
+          value={settings.theme}
+          options={[
+            ['night', 'Night'],
+            ['day', 'Day'],
+            ['system', 'Match device'],
+          ]}
+          onChange={(theme) => setSettings({ theme })}
         />
-        {'vibrate' in navigator && <FormControlLabel control={<Switch checked={settings.vibration} onChange={(e) => setSettings({ vibration: e.target.checked })} />} label="Vibrate with each signal" />}
-        <FormControlLabel control={<Switch checked={settings.motion === 'reduced'} onChange={(e) => setSettings({ motion: e.target.checked ? 'reduced' : 'system' })} />} label="Reduce motion" />
+        <Choice
+          label="Signals"
+          value={settings.signalMode}
+          options={[
+            ['sound', 'Sound'],
+            ['sound+flash', 'Sound and lamp'],
+            ['flash', 'Lamp only'],
+          ]}
+          onChange={(v) =>
+            v === 'sound' || settings.signalMode !== 'sound'
+              ? setSettings({ signalMode: v })
+              : setWantsFlash(v)
+          }
+        />
+        {'vibrate' in navigator && (
+          <FormControlLabel
+            control={
+              <Switch
+                checked={settings.vibration}
+                onChange={(e) => setSettings({ vibration: e.target.checked })}
+              />
+            }
+            label="Vibrate with each signal"
+          />
+        )}
+        <FormControlLabel
+          control={
+            <Switch
+              checked={settings.motion === 'reduced'}
+              onChange={(e) => setSettings({ motion: e.target.checked ? 'reduced' : 'system' })}
+            />
+          }
+          label="Reduce motion"
+        />
       </Section>
 
       <Section title="Start again">
-        <Typography>Erases everything on this device. Download a backup first if you might want it back.</Typography>
-        <Button variant="outlined" color="error" onClick={() => { setTyped(''); setResetting(true); }}>Reset progress</Button>
+        <Typography>
+          Erases everything on this device. Download a backup first if you might want it back.
+        </Typography>
+        <Button
+          variant="outlined"
+          color="error"
+          onClick={() => {
+            setTyped('');
+            setResetting(true);
+          }}
+        >
+          Reset progress
+        </Button>
       </Section>
 
       <Dialog open={wantsFlash !== null} onClose={() => setWantsFlash(null)}>
         <DialogTitle>The lamp flashes quickly</DialogTitle>
-        <DialogContent>It blinks several times a second while a signal plays. Don’t turn it on if you’re sensitive to flashing light.</DialogContent>
+        <DialogContent>
+          It blinks several times a second while a signal plays. Don’t turn it on if you’re sensitive to
+          flashing light.
+        </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setWantsFlash(null)}>Cancel</Button>
-          <Button variant="contained" onClick={() => { if (wantsFlash) setSettings({ signalMode: wantsFlash }); setWantsFlash(null); }}>Turn on the lamp</Button>
+          <Button
+            variant="contained"
+            onClick={() => {
+              if (wantsFlash) setSettings({ signalMode: wantsFlash });
+              setWantsFlash(null);
+            }}
+          >
+            Turn on the lamp
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -170,16 +366,39 @@ export function SettingsScreen() {
         <DialogTitle>Erase all progress?</DialogTitle>
         <DialogContent sx={{ display: 'grid', gap: 2 }}>
           <Typography>Your lessons, streak and milestones will be gone for good.</Typography>
-          <Button variant="outlined" startIcon={<DownloadRounded />} onClick={() => void backUp('file')}>Download a backup first</Button>
-          <TextField label="Type RESET to confirm" value={typed} onChange={(e) => setTyped(e.target.value)} slotProps={{ htmlInput: { autoComplete: 'off', autoCapitalize: 'characters' } }} />
+          <Button variant="outlined" startIcon={<DownloadRounded />} onClick={() => void backUp('file')}>
+            Download a backup first
+          </Button>
+          <TextField
+            label="Type RESET to confirm"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            slotProps={{ htmlInput: { autoComplete: 'off', autoCapitalize: 'characters' } }}
+          />
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setResetting(false)}>Cancel</Button>
-          <Button variant="contained" color="error" disabled={typed.trim().toUpperCase() !== 'RESET'} onClick={() => { reset(); navigate('/welcome', { replace: true }); }}>Erase everything</Button>
+          <Button
+            variant="contained"
+            color="error"
+            disabled={typed.trim().toUpperCase() !== 'RESET'}
+            onClick={() => {
+              reset();
+              navigate('/welcome', { replace: true });
+            }}
+          >
+            Erase everything
+          </Button>
         </DialogActions>
       </Dialog>
 
-      <Snackbar open={note !== null} autoHideDuration={6000} onClose={() => setNote(null)} message={note} sx={{ bottom: { xs: 'calc(88px + env(safe-area-inset-bottom))', md: 24 } }} />
+      <Snackbar
+        open={note !== null}
+        autoHideDuration={6000}
+        onClose={() => setNote(null)}
+        message={note}
+        sx={{ bottom: { xs: 'calc(88px + env(safe-area-inset-bottom))', md: 24 } }}
+      />
     </Page>
   );
 }

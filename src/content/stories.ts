@@ -29,7 +29,10 @@ export const STORIES: Record<number, { title: string; text: string }[]> = {
     { title: 'Shopping list', text: '12 LEMONS 8 PIES 30 POUNDS LEAVE BY 1750 ON 24 DEC' },
   ],
   8: [
-    { title: 'First contact', text: 'CQ CQ DE QQ1DT K = QQ1DT DE QQ7MY = HELLO, NAME IS MAY. = QTH CARDIFF. = QSL? 73 <SK>' },
+    {
+      title: 'First contact',
+      text: 'CQ CQ DE QQ1DT K = QQ1DT DE QQ7MY = HELLO, NAME IS MAY. = QTH CARDIFF. = QSL? 73 <SK>',
+    },
     { title: 'Weather report', text: 'QQ7MY DE QQ1DT = RST 599. = FOG HERE, SUN THERE? = 73 <AR>' },
   ],
 };
