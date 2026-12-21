@@ -50,3 +50,7 @@ The end-to-end tests run against the production build. They read the tones the a
 - `src/features/`: one folder per screen
 
 Icons come from `@mui/icons-material`. Run `npm run icons` to regenerate the install icons.
+
+## Publish to a server
+
+`deploy/deploy.sh user@server your.domain` builds the app and publishes it with Caddy in Docker. The server needs Docker, ports 80 and 443 open, and a DNS A record for the domain. Caddy gets and renews the HTTPS certificate, and redirects port 80 to 443. Run it again to publish an update. The version before is kept in `/srv/morse-memo/previous`.
