@@ -80,7 +80,8 @@ export function Feedback({
     engine.effect(ok ? 'correct' : 'missed', useStore.getState().save.settings.effectsVolume);
     let live = true;
     const timer = setTimeout(async () => {
-      if (isCopy) return;
+      // Only a miss is replayed: after a right answer it would just crowd the next sound.
+      if (isCopy || ok) return;
       const done = await play(target);
       // After a mix-up, play what they chose too, so the difference is clear.
       if (done && live && heardAs && exercise.kind !== 'send') {

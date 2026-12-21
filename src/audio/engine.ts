@@ -34,6 +34,9 @@ class AudioEngine {
   private active: Playback | null = null;
   private key: { osc: OscillatorNode; gain: GainNode } | null = null;
   private listeners = new Set<Listener>();
+  private chimes = new Set<OscillatorNode>();
+  /** Goes up with every play or stop, so a sound that was still starting can tell it's been replaced. */
+  private turn = 0;
 
   /** Call from a tap or key press: browsers block sound until then. */
   async unlock(): Promise<boolean> {
@@ -65,10 +68,12 @@ class AudioEngine {
 
   async play(text: string, options: PlayOptions): Promise<Playback | null> {
     this.stop();
+    const turn = this.turn;
     const timeline = timelineFor(text, options);
     const running = await this.unlock();
+    if (turn !== this.turn) return null;
     if (!running && !options.silent) return null;
-    this.stop();
+    this.hush();
 
     const ctx = this.context;
     const latency = ctx && !options.silent ? ctx.outputLatency || ctx.baseLatency || 0 : 0;
@@ -185,6 +190,7 @@ class AudioEngine {
   }
 
   stop() {
+    this.turn++;
     this.active?.stop();
     this.keyUp();
   }
@@ -196,6 +202,7 @@ class AudioEngine {
       return;
     }
     this.keyUp();
+    this.hush();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.frequency.value = toneHz;
@@ -217,6 +224,12 @@ class AudioEngine {
     gain.gain.linearRampToValueAtTime(0, now + FADE);
     osc.stop(now + FADE * 2);
     osc.onended = () => gain.disconnect();
+  }
+
+  /** Cuts off any chime, so it never runs into Morse. */
+  private hush() {
+    for (const osc of this.chimes) osc.stop();
+    this.chimes.clear();
   }
 
   /** Soft marimba-like notes, so they never sound like Morse. */
@@ -241,6 +254,8 @@ class AudioEngine {
       osc.connect(gain).connect(ctx.destination);
       osc.start(at);
       osc.stop(at + 0.4);
+      this.chimes.add(osc);
+      osc.onended = () => this.chimes.delete(osc);
     });
   }
 

@@ -34,6 +34,9 @@ export function useMorse() {
   return { play, playing, stop: () => engine.stop() };
 }
 
+/** A short quiet moment before each question, so it stands apart from the last one. */
+const PROMPT_DELAY_MS = 400;
+
 export type PromptStatus = 'idle' | 'playing' | 'played' | 'blocked';
 
 /** Plays a question's sound and times the response to it. */
@@ -41,14 +44,17 @@ export function usePrompt(text: string, extra: Partial<PlayOptions>, active: boo
   const [status, setStatus] = useState<PromptStatus>('idle');
   const playback = useRef<Playback | null>(null);
   const plays = useRef(0);
+  const latest = useRef(0);
   const interrupted = useRef(false);
   const options = useRef(extra);
   const isActive = useRef(active);
   isActive.current = active;
 
   const start = useCallback(async () => {
+    const run = ++latest.current;
     setStatus('playing');
     const p = await playMorse(text, options.current);
+    if (run !== latest.current) return;
     if (!p) {
       setStatus('blocked');
       return;
@@ -61,7 +67,7 @@ export function usePrompt(text: string, extra: Partial<PlayOptions>, active: boo
 
   useEffect(() => {
     let cancelled = false;
-    const timer = setTimeout(() => !cancelled && void start(), 250);
+    const timer = setTimeout(() => !cancelled && void start(), PROMPT_DELAY_MS);
     // An interrupted prompt starts afresh and isn't held against the learner.
     const onVisibility = () => {
       if (!isActive.current) return;

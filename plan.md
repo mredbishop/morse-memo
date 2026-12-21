@@ -199,7 +199,7 @@ A pair lesson has about 25 prompts: 2 introductions, 8 recognize, 6 recall, 4 se
 - The same prompt never appears twice in a row.
 - Wrong choices favour known mix-ups once the learner is getting the easy ones right.
 - For words, compare the typed answer with the original by edit distance, so one missed letter doesn't mark the rest wrong.
-- Feedback plays the right sound, shows the letter and sound word, and blinks the lamp. After a mix-up, it plays both sounds one after the other.
+- Feedback shows the letter and sound word. A right answer gets a short chime but no replay, so nothing runs into the next question. A miss replays the right sound and blinks the lamp, followed by the sound they chose if it was a mix-up. "Hear it again" is always there.
 
 ### Answer input
 

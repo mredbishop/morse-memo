@@ -43,7 +43,7 @@ describe('exercises', () => {
         onAnswer={onAnswer}
       />,
     );
-    await wait(250);
+    await wait(400);
     expect(played).toEqual(['E']);
     await wait(60 + 500);
     fireEvent.click(screen.getByRole('button', { name: 'T' }));
@@ -70,7 +70,7 @@ describe('exercises', () => {
         onAnswer={onAnswer}
       />,
     );
-    await wait(250);
+    await wait(400);
     const replay = screen.getByRole('button', { name: 'Play again' });
     fireEvent.click(replay);
     await wait(100);
@@ -96,7 +96,7 @@ describe('exercises', () => {
         canReplay={false}
       />,
     );
-    await wait(250);
+    await wait(400);
     expect(screen.queryByRole('button', { name: 'Play again' })).toBeNull();
     fireEvent.keyDown(stage(), { key: 'ArrowUp' });
     await wait(300);
@@ -113,7 +113,7 @@ describe('exercises', () => {
         onAnswer={onAnswer}
       />,
     );
-    await wait(250);
+    await wait(400);
     fireEvent.keyDown(stage(), { key: 'q' });
     fireEvent.keyDown(stage(), { key: 'Enter' });
     expect(onAnswer).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe('exercises', () => {
         onAnswer={() => {}}
       />,
     );
-    await wait(250);
+    await wait(400);
     const frames = new Set<string>();
     for (let i = 0; i < 40; i++) {
       frames.add(container.innerHTML);
